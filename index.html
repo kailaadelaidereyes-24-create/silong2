@@ -1,0 +1,2341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#812522">
+  <title>SILONG — Community Heat Safety &amp; Emergency App</title>
+  <style>
+    :root {
+      --red: #812522;
+      --red-dark: #631917;
+      --red-soft: #a9342d;
+      --orange: #e8753e;
+      --peach: #f8e8de;
+      --peach-strong: #f2d5c4;
+      --cream: #fff8f2;
+      --paper: #fffdfb;
+      --ink: #2d2927;
+      --muted: #756d68;
+      --line: #eadfd7;
+      --green: #36775a;
+      --green-bg: #e4f1e9;
+      --amber: #bd6b16;
+      --amber-bg: #fff0d9;
+      --danger: #b51f24;
+      --danger-bg: #fbe3e3;
+      --shadow: 0 10px 28px rgba(84, 37, 27, 0.08);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #ece5df;
+      color: var(--ink);
+      font: 15px/1.45 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body.large-text { font-size: 17px; }
+    body.high-contrast { filter: contrast(1.12); }
+
+    button, input, select, textarea { font: inherit; color: inherit; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+    .center { text-align: center; }
+    .muted { color: var(--muted); }
+    .small { font-size: 12.5px; }
+    .xs { font-size: 11px; }
+    .mt-8 { margin-top: 8px; }
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .mt-24 { margin-top: 24px; }
+    .mb-8 { margin-bottom: 8px; }
+    .mb-12 { margin-bottom: 12px; }
+
+    /* App Shell */
+    .app-frame {
+      max-width: 460px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background: var(--cream);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 16px 48px rgba(45, 32, 24, 0.14);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 600px) {
+      body { padding: 18px 0; }
+      .app-frame {
+        min-height: calc(100dvh - 36px);
+        border-radius: 26px;
+        overflow: hidden;
+      }
+      .bottom-nav { border-radius: 0 0 26px 26px; }
+      .topbar { border-radius: 26px 26px 0 0; }
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      animation: fadeIn 0.22s ease;
+    }
+    .screen.active { display: flex; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Welcome / Onboarding */
+    .onboarding {
+      padding: 36px 24px 28px;
+      justify-content: space-between;
+      background: linear-gradient(180deg, #fff8f2 0%, #fff8f2 66%, #f4d3bd 100%);
+      min-height: 100%;
+    }
+    .hero-brand { text-align: center; margin-top: 6vh; }
+    .sun-icon {
+      width: 72px; height: 72px; margin: 0 auto 12px;
+      border-radius: 22px; background: var(--red); color: #fff;
+      display: grid; place-items: center; font-size: 40px;
+      box-shadow: 0 12px 24px rgba(129, 37, 34, 0.24);
+    }
+    .hero-brand h1 {
+      margin: 0; font-size: 42px; letter-spacing: 2px;
+      color: var(--red); font-weight: 900;
+    }
+    .hero-brand p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .hero-copy { text-align: center; margin: 28px 0; }
+    .hero-copy h2 { font-size: 30px; line-height: 1.15; color: var(--red); margin: 0 0 10px; }
+    .hero-copy p { color: var(--muted); max-width: 310px; margin: 0 auto; }
+
+    .hill-art {
+      height: 80px;
+      margin: 12px -24px -8px;
+      background: linear-gradient(160deg, transparent 22%, #f4b98f 22% 52%, #db7854 52% 74%, #9e322b 74%);
+      clip-path: polygon(0 45%, 18% 18%, 37% 52%, 58% 14%, 78% 48%, 100% 20%, 100% 100%, 0 100%);
+    }
+
+    /* Top Bar */
+    .topbar {
+      height: 62px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand-inline {
+      display: flex; align-items: center; gap: 8px;
+      color: var(--red); font-weight: 900; letter-spacing: 1px; font-size: 19px;
+    }
+    .brand-dot {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: var(--red); color: #fff;
+      display: grid; place-items: center; font-size: 16px;
+    }
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: 11px;
+      border: 1px solid var(--line); background: #fff; color: var(--red);
+      display: grid; place-items: center; font-size: 18px;
+      transition: background 0.15s;
+    }
+    .icon-btn:hover { background: var(--peach); }
+
+    /* Main Content */
+    .main-scroll {
+      padding: 18px 16px 96px;
+      flex: 1;
+      overflow-y: auto;
+    }
+    .pad-screen { padding: 24px 20px 32px; }
+
+    /* Typography */
+    h2.page-title { font-size: 24px; line-height: 1.2; color: var(--red); margin: 2px 0 6px; }
+    h3 { font-size: 16px; margin: 0 0 8px; color: var(--ink); }
+    .eyebrow {
+      font-size: 11px; font-weight: 800; letter-spacing: 1px;
+      text-transform: uppercase; color: var(--orange);
+    }
+
+    /* Buttons */
+    .btn {
+      border: 0; border-radius: 12px; padding: 13px 16px;
+      font-weight: 700; display: inline-flex; align-items: center;
+      justify-content: center; gap: 8px; transition: transform 0.08s, opacity 0.15s;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn.full { width: 100%; }
+    .btn.sm { padding: 8px 12px; font-size: 13px; border-radius: 10px; }
+    .btn-primary { background: var(--red); color: #fff; }
+    .btn-primary:hover { background: var(--red-dark); }
+    .btn-secondary { background: transparent; color: var(--red); border: 1.5px solid var(--red); }
+    .btn-soft { background: var(--peach); color: var(--red); }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-ghost { background: transparent; border: 0; color: var(--red); padding: 6px 8px; font-weight: 700; }
+
+    .stack { display: grid; gap: 10px; }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-start { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Cards & Pills */
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin: 12px 0;
+      box-shadow: var(--shadow);
+    }
+    .card.flat { box-shadow: none; }
+    .card.peach { background: var(--peach); border-color: #ebc9b4; box-shadow: none; }
+    .card.clickable { cursor: pointer; transition: border-color 0.15s; }
+    .card.clickable:hover { border-color: var(--orange); }
+
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      border-radius: 999px; padding: 4px 10px;
+      font-size: 11px; font-weight: 800;
+      background: var(--peach); color: var(--red);
+    }
+    .pill.green { background: var(--green-bg); color: var(--green); }
+    .pill.amber { background: var(--amber-bg); color: #8c4d09; }
+    .pill.red { background: var(--danger-bg); color: var(--danger); }
+    .pill.white { background: rgba(255,255,255,0.22); color: #fff; }
+
+    /* Forms & Autocomplete */
+    .field { margin: 12px 0; position: relative; }
+    .field label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 5px; }
+    .field input, .field select, .field textarea {
+      width: 100%; border: 1px solid #d9cbc1; border-radius: 11px;
+      background: #fff; padding: 11px 12px; outline-color: var(--orange);
+    }
+    .field textarea { min-height: 86px; resize: vertical; }
+    .field-error { color: var(--danger); font-size: 12px; margin-top: 4px; font-weight: 600; }
+    .field-ok { color: var(--green); font-size: 12px; margin-top: 4px; font-weight: 700; }
+
+    .ac-dropdown {
+      position: absolute; left: 0; right: 0; top: 100%;
+      background: #fff; border: 1px solid var(--line);
+      border-radius: 11px; box-shadow: 0 10px 24px rgba(0,0,0,0.12);
+      z-index: 30; max-height: 190px; overflow-y: auto; margin-top: 3px;
+    }
+    .ac-item {
+      display: block; width: 100%; text-align: left;
+      background: #fff; border: 0; border-bottom: 1px solid var(--line);
+      padding: 10px 12px; font-size: 14px;
+    }
+    .ac-item:last-child { border-bottom: 0; }
+    .ac-item:hover { background: var(--peach); }
+
+    .checkbox-row {
+      display: flex; align-items: flex-start; gap: 9px;
+      font-size: 13.5px; margin: 7px 0; cursor: pointer;
+    }
+    .checkbox-row input { width: auto; margin-top: 3px; accent-color: var(--red); }
+
+    /* Stepper */
+    .stepper { display: flex; gap: 6px; margin: 14px 0 16px; }
+    .stepper span { flex: 1; height: 5px; border-radius: 99px; background: #e8dad0; transition: background 0.2s; }
+    .stepper span.done { background: var(--orange); }
+
+    /* Heat Hero Box */
+    .heat-hero {
+      background: linear-gradient(135deg, #7e201e, #c4512f);
+      color: #fff; border-radius: 18px; padding: 18px;
+      box-shadow: 0 10px 24px rgba(129, 37, 34, 0.22);
+    }
+    .heat-val { font-size: 48px; font-weight: 900; line-height: 1; margin: 4px 0; }
+    .heat-hero p { margin: 6px 0 0; font-size: 12.5px; color: #ffe8dd; }
+
+    /* Chips & Tabs */
+    .chips { display: flex; gap: 7px; overflow-x: auto; padding: 4px 0 6px; }
+    .chip {
+      white-space: nowrap; border: 1px solid var(--line); background: #fff;
+      color: var(--muted); border-radius: 99px; padding: 7px 13px;
+      font-size: 12.5px; font-weight: 700;
+    }
+    .chip.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+    /* Notice Banner */
+    .notice {
+      border-left: 4px solid var(--orange);
+      background: #fff1e8; padding: 11px 12px;
+      border-radius: 10px; margin: 9px 0;
+    }
+    .notice strong { display: block; color: var(--red); font-size: 13.5px; }
+
+    /* Reminder Prompt Banner */
+    .reminder-bar {
+      background: #2d2927; color: #fff; border-radius: 13px;
+      padding: 11px 13px; margin-bottom: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      font-size: 12.5px;
+    }
+    .reminder-bar button {
+      background: rgba(255,255,255,0.16); color: #fff; border: 0;
+      border-radius: 8px; padding: 5px 9px; font-size: 12px; font-weight: 700;
+    }
+
+    /* Emergency Button */
+    .hotline-btn {
+      width: 100%; min-height: 92px; border: 0; border-radius: 18px;
+      background: linear-gradient(180deg, #c9262b, #9e1a1e); color: #fff;
+      font-size: 19px; font-weight: 900; letter-spacing: 0.4px;
+      box-shadow: 0 7px 0 #6e1215, 0 14px 24px rgba(158, 26, 30, 0.25);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      padding: 12px; transition: transform 0.08s;
+    }
+    .hotline-btn:active { transform: translateY(3px); box-shadow: 0 4px 0 #6e1215; }
+    .hotline-btn small { font-size: 11.5px; font-weight: 500; opacity: 0.92; }
+
+    /* List Items */
+    .list-item {
+      display: flex; align-items: center; gap: 11px;
+      padding: 11px 0; border-bottom: 1px solid var(--line);
+    }
+    .list-item:last-child { border-bottom: 0; }
+    .item-icon {
+      width: 38px; height: 38px; border-radius: 11px;
+      background: var(--peach); color: var(--red);
+      display: grid; place-items: center; font-size: 18px; flex-shrink: 0;
+    }
+    .item-body { flex: 1; min-width: 0; }
+    .item-body strong { display: block; font-size: 13.5px; }
+    .item-body small { color: var(--muted); display: block; }
+
+    /* Risk Bar & Progress */
+    .risk-bar {
+      height: 10px; border-radius: 99px; position: relative; margin: 10px 0;
+      background: linear-gradient(90deg, #4e9b6c 0 33%, #e6a93c 33% 66%, #b52b2b 66% 100%);
+    }
+    .risk-marker {
+      position: absolute; top: -4px; width: 18px; height: 18px; border-radius: 50%;
+      background: #fff; border: 3px solid var(--ink); transform: translateX(-50%);
+      transition: left 0.3s ease;
+    }
+    .progress { height: 8px; border-radius: 99px; background: #ede0d7; overflow: hidden; margin: 5px 0; }
+    .progress span { display: block; height: 100%; background: var(--orange); border-radius: 99px; transition: width 0.3s; }
+
+    /* Accordion */
+    .acc-item { border: 1px solid var(--line); border-radius: 12px; margin: 8px 0; background: #fff; overflow: hidden; }
+    .acc-head {
+      width: 100%; border: 0; background: #fff; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700; text-align: left; font-size: 14px;
+    }
+    .acc-body { padding: 0 14px 13px; font-size: 13px; color: var(--muted); display: none; border-top: 1px solid var(--line); }
+    .acc-item.open .acc-body { display: block; padding-top: 10px; }
+
+    /* Duolingo-style Quest Map */
+    .quest-map {
+      display: grid; grid-template-columns: repeat(3, 1fr);
+      gap: 16px 10px; padding: 12px 4px;
+    }
+    .quest-node { text-align: center; }
+    .quest-circle {
+      width: 66px; height: 66px; border-radius: 50%; border: 0;
+      margin: 0 auto 6px; display: grid; place-items: center;
+      font-size: 22px; font-weight: 900;
+      background: var(--peach-strong); color: var(--red);
+      box-shadow: 0 5px 0 #d5ad96; transition: transform 0.1s;
+    }
+    .quest-circle:active { transform: translateY(3px); box-shadow: 0 2px 0 #d5ad96; }
+    .quest-circle.done { background: var(--orange); color: #fff; box-shadow: 0 5px 0 #b85223; }
+    .quest-node span { font-size: 11px; color: var(--muted); font-weight: 700; display: block; }
+
+    /* Interactive Map */
+    .risk-map {
+      height: 265px; border-radius: 16px; position: relative; overflow: hidden;
+      border: 1px solid var(--line);
+      background-color: #e9e7da;
+      background-image:
+        linear-gradient(28deg, transparent 47%, #fff 48% 51%, transparent 52%),
+        linear-gradient(118deg, transparent 47%, #fff 48% 51%, transparent 52%),
+        linear-gradient(0deg, transparent 46%, #d5e0cf 47% 54%, transparent 55%);
+      background-size: 110px 110px, 140px 140px, 100% 100%;
+    }
+    .map-pin {
+      position: absolute; width: 28px; height: 28px; padding: 0; border: 2px solid #fff;
+      border-radius: 50% 50% 50% 0; transform: translate(-50%, -100%) rotate(-45deg);
+      background: var(--danger); box-shadow: 0 3px 8px rgba(0,0,0,0.28);
+      display: grid; place-items: center;
+    }
+    .map-pin::after {
+      content: ''; width: 8px; height: 8px; border-radius: 50%; background: #fff;
+    }
+    .map-pin.resolved { background: var(--green); }
+    .map-pin.followup { background: var(--orange); }
+    .map-legend {
+      position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,0.92);
+      padding: 6px 10px; border-radius: 9px; font-size: 10.5px; color: var(--ink);
+      display: flex; gap: 8px;
+    }
+
+    /* Metrics */
+    .metric-card {
+      background: var(--paper); border: 1px solid var(--line);
+      border-radius: 14px; padding: 13px;
+    }
+    .metric-card strong { font-size: 25px; color: var(--red); display: block; line-height: 1.1; }
+    .metric-card span { font-size: 11.5px; color: var(--muted); }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: sticky; bottom: 0; height: 70px;
+      background: var(--paper); border-top: 1px solid var(--line);
+      display: flex; justify-content: space-around; align-items: center;
+      z-index: 20; padding-bottom: env(safe-area-inset-bottom);
+    }
+    .nav-btn {
+      flex: 1; border: 0; background: none; color: #8a7f78;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      font-size: 10.5px; padding: 6px 2px; font-weight: 600;
+    }
+    .nav-btn .ico { font-size: 19px; line-height: 1; }
+    .nav-btn.active { color: var(--red); font-weight: 800; }
+
+    /* Floating Action Buttons (Rescue) */
+    .fab-group {
+      position: fixed;
+      right: max(16px, calc(50% - 214px));
+      bottom: 84px;
+      display: flex; flex-direction: column; gap: 9px; z-index: 18;
+    }
+    .fab {
+      width: 48px; height: 48px; border-radius: 50%; border: 0;
+      background: var(--red); color: #fff; font-size: 20px; font-weight: 800;
+      box-shadow: 0 6px 16px rgba(129, 37, 34, 0.34);
+      display: grid; place-items: center;
+    }
+    .fab.alt { background: var(--orange); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(30, 22, 19, 0.62);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px; z-index: 50;
+    }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: min(420px, 100%); max-height: 85dvh; overflow-y: auto;
+      background: var(--paper); border-radius: 20px; padding: 20px;
+      box-shadow: 0 22px 60px rgba(0,0,0,0.28);
+    }
+    .modal h3 { color: var(--red); font-size: 19px; margin-bottom: 10px; }
+    .modal-actions { display: flex; gap: 9px; margin-top: 16px; }
+    .modal-actions button { flex: 1; }
+
+    /* Drawer Menu */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(30, 22, 19, 0.45);
+      display: none; z-index: 45;
+    }
+    .drawer-backdrop.show { display: block; }
+    .drawer {
+      width: min(300px, 84%); height: 100%; background: var(--paper);
+      padding: 22px 16px; box-shadow: 10px 0 36px rgba(0,0,0,0.18);
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .drawer-link {
+      width: 100%; text-align: left; background: #fff;
+      border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 13px; font-weight: 600; font-size: 14px;
+    }
+    .drawer-link:hover { background: var(--peach); }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+      background: #2d2927; color: #fff; padding: 11px 16px;
+      border-radius: 12px; font-size: 13px; z-index: 60;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.24);
+      max-width: 90%; text-align: center;
+    }
+
+    .media-thumb {
+      width: 100%; max-height: 170px; object-fit: cover;
+      border-radius: 11px; margin-top: 8px; border: 1px solid var(--line);
+    }
+    .profile-kv {
+      display: flex; justify-content: space-between; gap: 10px;
+      padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13.5px;
+    }
+    .profile-kv:last-child { border-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="app-frame">
+
+    <!-- 1. WELCOME SCREEN -->
+    <section id="scr-welcome" class="screen onboarding active">
+      <div class="hero-brand">
+        <div class="sun-icon">☀</div>
+        <h1>SILONG</h1>
+        <p data-i18n="tagline">Community Heat Safety &amp; Emergency App</p>
+      </div>
+      <div>
+        <div class="hero-copy">
+          <h2 data-i18n="welcomeTitle">Stay safe.<br>Beat the heat.</h2>
+          <p data-i18n="welcomeDesc">Local heat alerts, personalized safety guidance, and fast emergency coordination for your community.</p>
+        </div>
+        <div class="hill-art"></div>
+      </div>
+      <div class="stack">
+        <button class="btn btn-primary full" id="btnGetStarted" data-i18n="getStarted">Get Started</button>
+        <p class="xs muted center" data-i18n="welcomeFooter">A safer, more heat-prepared community.</p>
+      </div>
+    </section>
+
+    <!-- 2. LANGUAGE SELECTION -->
+    <section id="scr-lang" class="screen onboarding">
+      <div>
+        <div class="brand-inline"><span class="brand-dot">☀</span>SILONG</div>
+        <h2 class="page-title mt-24" data-i18n="chooseLang">Choose your language</h2>
+        <p class="muted small" data-i18n="chooseLangDesc">Select your preferred language. You can change this anytime in Settings.</p>
+        <div class="stack mt-24" id="langChoices">
+          <button class="btn btn-secondary full" data-lang="English">English</button>
+          <button class="btn btn-secondary full" data-lang="Filipino">Filipino</button>
+          <button class="btn btn-secondary full" data-lang="Hiligaynon">Hiligaynon</button>
+        </div>
+      </div>
+      <button class="btn btn-primary full" id="btnLangNext" data-i18n="continue">Continue</button>
+    </section>
+
+    <!-- 3. ROLE SELECTION -->
+    <section id="scr-role" class="screen onboarding">
+      <div>
+        <div class="brand-inline"><span class="brand-dot">☀</span>SILONG</div>
+        <h2 class="page-title mt-24" data-i18n="roleTitle">How will you use SILONG?</h2>
+        <p class="muted small" data-i18n="roleDesc">Choose the account type that applies to you.</p>
+        <div class="card clickable mt-16" data-pick-role="user">
+          <h3>👤 Community User</h3>
+          <p class="small muted mb-8">Receive MDRRMO heat alerts, view your personal heat risk, learn safety skills, and request emergency rescue.</p>
+          <button class="btn btn-secondary full sm" type="button">Continue as User</button>
+        </div>
+        <div class="card clickable" data-pick-role="admin">
+          <h3>🏢 MDRRMO / Admin</h3>
+          <p class="small muted mb-8">Monitor emergency pins, log incident reports, view call analytics, and publish community updates.</p>
+          <button class="btn btn-secondary full sm" type="button">Continue as Admin</button>
+        </div>
+      </div>
+      <button class="btn btn-ghost full" id="btnRoleBack">← Back to Language</button>
+    </section>
+
+    <!-- 4. AUTH SCREEN -->
+    <section id="scr-auth" class="screen pad-screen">
+      <div class="row mb-12">
+        <button class="btn-ghost" id="btnAuthBack">← Change Role</button>
+        <span class="pill" id="authRoleBadge">Community User</span>
+      </div>
+      <h2 class="page-title mt-12" data-i18n="authTitle">Welcome to SILONG</h2>
+      <p class="muted small" data-i18n="authDesc">Log in or create a new account to continue.</p>
+      <div class="card mt-16">
+        <div class="field">
+          <label for="authId">Email or Mobile Number</label>
+          <input id="authId" placeholder="e.g. 09171234567 or juan@email.com">
+        </div>
+        <div class="field">
+          <label for="authPass">Password</label>
+          <input id="authPass" type="password" placeholder="Enter password">
+        </div>
+        <div class="stack mt-12">
+          <button class="btn btn-primary full" id="btnLogin" data-i18n="logIn">Log In</button>
+          <button class="btn btn-secondary full" id="btnGoRegister" data-i18n="createAccount">Create Account</button>
+        </div>
+        <p class="xs muted center mt-12">Demo hint: any non-empty login works, or create a full account.</p>
+      </div>
+    </section>
+
+    <!-- 5. REGISTRATION FLOW (USER 4-step / ADMIN 1-step) -->
+    <section id="scr-register" class="screen pad-screen">
+      <div class="row">
+        <button class="btn-ghost" id="btnRegCancel">← Back</button>
+        <span class="pill" id="regStepBadge">Step 1 of 4</span>
+      </div>
+      <h2 class="page-title mt-8" id="regHeading">Basic Information</h2>
+      <p class="muted small" id="regSub"></p>
+      <div class="stepper" id="regStepper">
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div id="regContainer"></div>
+      <div class="row mt-16" id="regNavRow">
+        <button class="btn btn-secondary" id="btnRegBack">Back</button>
+        <button class="btn btn-primary" style="flex:1" id="btnRegNext">Next</button>
+      </div>
+    </section>
+
+    <!-- 6. USER APPLICATION -->
+    <section id="scr-user" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" data-open-menu aria-label="Open menu">☰</button>
+        <div class="brand-inline"><span class="brand-dot">☀</span>SILONG</div>
+        <button class="icon-btn" id="btnUserNotif" aria-label="Reminders">🔔</button>
+      </header>
+
+      <main class="main-scroll">
+        <div id="userReminderSlot"></div>
+
+        <!-- USER HOME -->
+        <div id="u-home" class="u-tab">
+          <div class="row mb-8">
+            <div>
+              <div class="eyebrow" data-i18n="communitySafety">Community Heat Safety</div>
+              <h2 class="page-title" id="userGreeting">Good day!</h2>
+              <div class="small muted" id="userLocText">Bataraza, Palawan</div>
+            </div>
+            <span class="pill green">PAGASA Demo</span>
+          </div>
+
+          <div id="homeAnnouncements"></div>
+
+          <div class="heat-hero mt-12">
+            <div class="row">
+              <span class="small" style="font-weight:700" data-i18n="currentHeat">Current Heat Index</span>
+              <span class="pill white">NOW</span>
+            </div>
+            <div class="heat-val" id="uHeatTemp">42°C</div>
+            <strong id="uHeatCat">Danger</strong>
+            <p id="uHeatNote">Heat cramps &amp; heat exhaustion likely; heat stroke probable with prolonged exposure.</p>
+          </div>
+
+          <div class="row mt-16">
+            <h3 style="margin:0" data-i18n="heatWatch">Heat Watch</h3>
+            <span class="xs muted">Forecast</span>
+          </div>
+          <div class="chips" id="forecastChips">
+            <button class="chip active" data-fc="now">Now</button>
+            <button class="chip" data-fc="hourly">Hourly</button>
+            <button class="chip" data-fc="3day">3 Days</button>
+          </div>
+          <div class="card flat" id="forecastCard"></div>
+
+          <h3 class="mt-16" data-i18n="newsTitle">Heat-Related News &amp; Advisories</h3>
+          <div id="homeNewsList"></div>
+        </div>
+
+        <!-- USER HEAT PROFILE -->
+        <div id="u-profile" class="u-tab hidden">
+          <div class="eyebrow">Personalized Safety</div>
+          <h2 class="page-title" data-i18n="navProfile">Heat Profile</h2>
+
+          <div class="card">
+            <div class="row">
+              <div>
+                <span class="xs muted">Estimated Heat-Risk Level</span>
+                <h2 class="page-title" id="riskLevelText" style="margin:2px 0">General Risk</h2>
+              </div>
+              <span style="font-size:32px">♨</span>
+            </div>
+            <div class="risk-bar">
+              <div class="risk-marker" id="riskMarker" style="left:16%"></div>
+            </div>
+            <div class="row xs muted"><span>General</span><span>Increased</span><span>High Risk</span></div>
+          </div>
+
+          <div class="card">
+            <h3>Why this risk level?</h3>
+            <div id="riskReasons" class="small"></div>
+          </div>
+
+          <div class="card">
+            <h3>Personalized Recommendations</h3>
+            <div id="riskRecs" class="small"></div>
+          </div>
+
+          <button class="btn btn-primary full" id="btnToggleEditProfile">Update my information</button>
+          <div id="profileDetailsCard" class="card"></div>
+        </div>
+
+        <!-- USER HEAT RESCUE -->
+        <div id="u-rescue" class="u-tab hidden">
+          <div class="eyebrow">Emergency Assistance</div>
+          <h2 class="page-title" data-i18n="navRescue">Heat Rescue</h2>
+
+          <div class="field">
+            <label for="facilitySearch">Search nearest health facility</label>
+            <input id="facilitySearch" placeholder="Type hospital, clinic, or barangay...">
+          </div>
+
+          <div class="card center">
+            <div class="eyebrow mb-8">MDRRMO Emergency Hotline</div>
+            <button class="hotline-btn" id="btnCallHotline">
+              <span>☎ CALL MDRRMO HOTLINE</span>
+              <small>Requires cellular signal / mobile load</small>
+            </button>
+            <button class="btn btn-orange full sm mt-12" id="btnSendInAppAlert">
+              📍 Send In-App Emergency Alert to MDRRMO
+            </button>
+            <p class="xs muted mt-8">No mobile load? Tapping the orange button pins your location directly onto the MDRRMO Geographic Monitoring map in this demo.</p>
+          </div>
+
+          <div class="card flat">
+            <h3>Nearest Health Facilities</h3>
+            <div id="facilityList"></div>
+          </div>
+
+          <h3 class="mt-16">First Aid Guide — Heat Illnesses</h3>
+          <div id="firstAidAccordion"></div>
+
+          <!-- Floating Action Buttons -->
+          <div class="fab-group">
+            <button class="fab alt" id="btnFabPhonebook" title="Additional Assistance">📞</button>
+            <button class="fab" id="btnFabFaq" title="FAQs & When to Seek Help">?</button>
+          </div>
+        </div>
+
+        <!-- USER HEAT EDUCATE -->
+        <div id="u-educate" class="u-tab hidden">
+          <div class="eyebrow">Learn · Practice · Stay Safe</div>
+          <h2 class="page-title" data-i18n="navEducate">Heat Educate</h2>
+
+          <div class="card peach">
+            <div class="row">
+              <div>
+                <span class="xs muted">Consecutive Learning Streak</span>
+                <h2 class="page-title" id="streakCountText">0 Days 🔥</h2>
+              </div>
+              <button class="btn btn-secondary sm" id="btnTriggerReminder">Health Tip</button>
+            </div>
+            <p class="xs muted" style="margin:4px 0 0">Complete a module posttest or a Heat Quest level to keep your streak alive!</p>
+          </div>
+
+          <button class="btn btn-primary full mt-8" id="btnToggleModules">📚 Learning Modules (Standard Guidelines)</button>
+          <div id="modulesPanel" class="card mt-8"></div>
+
+          <button class="btn btn-orange full mt-12" id="btnToggleQuest">🎮 Heat Quest (Situations &amp; Myth Busters)</button>
+          <div id="questPanel" class="card mt-8">
+            <div class="row">
+              <h3>Level Map</h3>
+              <span class="pill amber" id="questProgressPill">0 / 6 Done</span>
+            </div>
+            <div class="quest-map" id="questMapGrid"></div>
+          </div>
+        </div>
+
+        <!-- USER REWARDS -->
+        <div id="u-rewards" class="u-tab hidden">
+          <div class="eyebrow">Achievements &amp; Perks</div>
+          <h2 class="page-title" data-i18n="navRewards">Rewards</h2>
+
+          <div class="heat-hero">
+            <span class="small">Earned Points</span>
+            <div class="heat-val" id="rewardsPoints">0</div>
+            <p>Earn points by passing Learning Modules (+50) and Heat Quest levels (+25). <br><em>Note: Learning modules are updated annually.</em></p>
+          </div>
+
+          <div class="card">
+            <h3>Awards &amp; Badges</h3>
+            <div id="awardsList"></div>
+          </div>
+
+          <div class="card">
+            <h3>Redeem Vouchers</h3>
+            <div id="voucherList"></div>
+          </div>
+
+          <div class="card flat" id="redeemedBox"></div>
+        </div>
+      </main>
+
+      <nav class="bottom-nav" id="userBottomNav">
+        <button class="nav-btn active" data-tab="home"><span class="ico">⌂</span><span data-i18n="navHome">Home</span></button>
+        <button class="nav-btn" data-tab="profile"><span class="ico">♥</span><span data-i18n="navProfile">Profile</span></button>
+        <button class="nav-btn" data-tab="rescue"><span class="ico">✚</span><span data-i18n="navRescue">Rescue</span></button>
+        <button class="nav-btn" data-tab="educate"><span class="ico">▤</span><span data-i18n="navEducate">Educate</span></button>
+        <button class="nav-btn" data-tab="rewards"><span class="ico">☆</span><span data-i18n="navRewards">Rewards</span></button>
+      </nav>
+    </section>
+
+    <!-- 7. ADMIN APPLICATION -->
+    <section id="scr-admin" class="screen">
+      <header class="topbar">
+        <button class="icon-btn" data-open-menu aria-label="Open menu">☰</button>
+        <div class="brand-inline"><span class="brand-dot">☀</span>SILONG</div>
+        <span class="pill">MDRRMO</span>
+      </header>
+
+      <main class="main-scroll">
+        <div class="eyebrow">Administrative Workspace</div>
+        <h2 class="page-title" id="adminTitle">Monitoring Dashboard</h2>
+
+        <!-- ADMIN HOME -->
+        <div id="a-dashboard" class="a-tab">
+          <div class="heat-hero mt-8">
+            <span class="small">Current Heat Index · Local Monitoring</span>
+            <div class="heat-val" id="aHeatTemp">42°C</div>
+            <strong id="aHeatCat">Danger</strong>
+            <p id="aOfficeLabel">MDRRMO Operations Center</p>
+          </div>
+
+          <h3 class="mt-16">Community Overview</h3>
+          <div class="grid2">
+            <div class="metric-card"><strong id="mTotalInc">0</strong><span>Total Incidents</span></div>
+            <div class="metric-card"><strong id="mActivePins">0</strong><span>Emergency Pins</span></div>
+            <div class="metric-card"><strong id="mUsers">56</strong><span>Registered Users</span></div>
+            <div class="metric-card"><strong id="mUnresolved">0</strong><span>Unresolved Reports</span></div>
+          </div>
+
+          <div class="card mt-16">
+            <h3>Vulnerable Population Breakdown</h3>
+            <div class="small row"><span>Older adults (60+)</span><strong>14</strong></div>
+            <div class="progress"><span style="width:48%"></span></div>
+            <div class="small row mt-8"><span>Children (0–17)</span><strong>9</strong></div>
+            <div class="progress"><span style="width:31%"></span></div>
+            <div class="small row mt-8"><span>Pregnant / Disability / Chronic</span><strong>6</strong></div>
+            <div class="progress"><span style="width:21%"></span></div>
+          </div>
+        </div>
+
+        <!-- ADMIN GEOGRAPHIC MONITORING -->
+        <div id="a-monitor" class="a-tab hidden">
+          <p class="small muted mb-8">1 pin per user who called the hotline or sent an in-app emergency alert. Click any pin to inspect and report as a new incident.</p>
+          <div class="risk-map" id="adminMap">
+            <div id="adminMapPins"></div>
+            <div class="map-legend">
+              <span>🔴 Ongoing</span>
+              <span>🟠 Follow-up</span>
+              <span>🟢 Resolved</span>
+            </div>
+          </div>
+
+          <div id="selectedPinCard" class="card peach hidden mt-12"></div>
+
+          <div class="card mt-12">
+            <h3>Active Caller Pins</h3>
+            <div id="adminPinList"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN INCIDENT REPORT -->
+        <div id="a-report" class="a-tab hidden">
+          <div class="card">
+            <h3>Log Incident Report</h3>
+            <div class="field">
+              <label for="repType">Incident Type</label>
+              <select id="repType">
+                <option>Heat exhaustion</option>
+                <option>Suspected heat stroke</option>
+                <option>Heat cramps</option>
+                <option>Dehydration</option>
+                <option>Other heat-related concern</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="repLoc">Location / Barangay</label>
+              <input id="repLoc" placeholder="Enter location or select from map pin">
+            </div>
+            <div class="field">
+              <label for="repDate">Date &amp; Time</label>
+              <input id="repDate" type="datetime-local">
+            </div>
+            <div class="grid2">
+              <div class="field">
+                <label for="repAge">Affected Age Group</label>
+                <select id="repAge">
+                  <option>Child (0–17)</option>
+                  <option>Adult (18–59)</option>
+                  <option>Older adult (60+)</option>
+                  <option>Unknown</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="repStatus">Status</label>
+                <select id="repStatus">
+                  <option>Ongoing</option>
+                  <option>For follow-up</option>
+                  <option>Resolved</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="repOcc">Occupation</label>
+              <input id="repOcc" placeholder="e.g. Farmer, Vendor, Student">
+            </div>
+            <div class="field">
+              <label for="repDetails">Incident Details</label>
+              <textarea id="repDetails" placeholder="Symptoms observed, caller notes, and response provided..."></textarea>
+            </div>
+            <button class="btn btn-primary full" id="btnSaveReport">SAVE REPORT</button>
+          </div>
+
+          <h3 class="mt-16">Saved Reports</h3>
+          <div id="adminSavedReports"></div>
+        </div>
+
+        <!-- ADMIN CALL ANALYTICS -->
+        <div id="a-analytics" class="a-tab hidden">
+          <div class="grid2">
+            <div class="metric-card"><strong id="anTotal">0</strong><span>Total Reports</span></div>
+            <div class="metric-card"><strong id="anOpen">0</strong><span>Ongoing / Follow-up</span></div>
+          </div>
+          <div class="card mt-12">
+            <h3>Report Status Breakdown</h3>
+            <div id="chartStatus"></div>
+          </div>
+          <div class="card">
+            <h3>Age Groups Most Affected</h3>
+            <div id="chartAge"></div>
+          </div>
+          <div class="card">
+            <h3>Occupations</h3>
+            <div id="chartOcc"></div>
+          </div>
+          <div class="card">
+            <h3>Time of Day Calls / Reports Made</h3>
+            <div id="chartTime"></div>
+          </div>
+        </div>
+
+        <!-- ADMIN COMMUNITY UPDATES -->
+        <div id="a-updates" class="a-tab hidden">
+          <div class="card">
+            <h3>Publish Announcement</h3>
+            <p class="xs muted mb-8">Updates published here appear immediately on the User Home page.</p>
+            <div class="field">
+              <label for="updType">Update Type</label>
+              <select id="updType">
+                <option>Heat Alert</option>
+                <option>Announcement</option>
+                <option>Health Advisory</option>
+                <option>Community Event</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="updTitle">Title</label>
+              <input id="updTitle" placeholder="e.g. Extreme Heat Advisory — Stay Hydrated">
+            </div>
+            <div class="field">
+              <label for="updContent">Content</label>
+              <textarea id="updContent" placeholder="Write clear safety instructions or event details..."></textarea>
+            </div>
+            <div class="field">
+              <label for="updMedia">Add Photo / Video (optional preview)</label>
+              <input id="updMedia" type="file" accept="image/*,video/*">
+              <div id="updMediaPreview"></div>
+            </div>
+            <button class="btn btn-primary full" id="btnPublishUpdate">PUBLISH</button>
+          </div>
+
+          <h3 class="mt-16">Published Updates</h3>
+          <div id="adminUpdatesList"></div>
+        </div>
+      </main>
+
+      <nav class="bottom-nav" id="adminBottomNav">
+        <button class="nav-btn active" data-tab="dashboard"><span class="ico">⌂</span><span>Home</span></button>
+        <button class="nav-btn" data-tab="monitor"><span class="ico">⌖</span><span>Map</span></button>
+        <button class="nav-btn" data-tab="report"><span class="ico">▤</span><span>Report</span></button>
+        <button class="nav-btn" data-tab="analytics"><span class="ico">▥</span><span>Analytics</span></button>
+        <button class="nav-btn" data-tab="updates"><span class="ico">✎</span><span>Updates</span></button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- HAMBURGER DRAWER MENU -->
+  <div class="drawer-backdrop" id="drawerBackdrop">
+    <div class="drawer">
+      <div class="row mb-12">
+        <div class="brand-inline"><span class="brand-dot">☀</span>SILONG</div>
+        <button class="icon-btn" id="btnCloseDrawer" aria-label="Close menu">✕</button>
+      </div>
+      <button class="drawer-link" id="btnMenuTerms">📜 Terms &amp; Conditions</button>
+      <button class="drawer-link" id="btnMenuPrivacy">🔒 Privacy and Data Protection</button>
+      <button class="drawer-link" id="btnMenuSettings">⚙ Accessibility and Settings</button>
+      <button class="drawer-link" id="btnMenuAbout">ⓘ About the App</button>
+      <div style="flex:1"></div>
+      <button class="drawer-link" id="btnMenuLogout" style="color:var(--danger)">↪ Log Out</button>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <h3 id="modalTitle"></h3>
+      <div id="modalBody" class="small"></div>
+      <div class="modal-actions" id="modalActions"></div>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast hidden" id="toast"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+         CONFIGURATION & CONSTANTS
+         ===================================================================== */
+      const STORAGE_KEY = 'silong_app_state_v3';
+
+      const PH_LOCATIONS = [
+        'Marangas, Bataraza, Palawan',
+        'Poblacion, Bataraza, Palawan',
+        'Rio Tuba, Bataraza, Palawan',
+        'Sapa, Bataraza, Palawan',
+        'Culandanum, Bataraza, Palawan',
+        'Brooke\'s Point, Palawan',
+        'Puerto Princesa City, Palawan',
+        'Jaro, Iloilo City',
+        'La Paz, Iloilo City',
+        'City Proper, Iloilo City'
+      ];
+
+      const FACILITIES = [
+        { name: 'Bataraza Rural Health Unit', type: 'Primary Care / RHU', area: 'Marangas, Bataraza', phone: '0917-555-0101' },
+        { name: 'Rio Tuba Emergency Clinic', type: '24/7 Clinic', area: 'Rio Tuba, Bataraza', phone: '0917-555-0144' },
+        { name: 'Southern Palawan Provincial Hospital', type: 'Hospital', area: 'Brooke\'s Point', phone: '(048) 433-0210' },
+        { name: 'Ospital ng Palawan', type: 'Tertiary Hospital', area: 'Puerto Princesa City', phone: '(048) 434-2148' }
+      ];
+
+      const MODULES = [
+        {
+          id: 'mod1',
+          title: 'Understanding Heat & Heat Index',
+          desc: 'How heat index works and what Danger warnings mean.',
+          lesson: 'The heat index combines air temperature and humidity to show how hot it actually feels to the body. Readings of 42°C–51°C fall under the Danger category, where heat cramps and heat exhaustion are likely and heat stroke is probable with prolonged activity.',
+          pre: { q: 'What does heat index combine?', opts: ['Temperature & humidity', 'Wind speed & rainfall'], ans: 0 },
+          post: { q: 'At a 42°C heat index, strenuous outdoor activity should be:', opts: ['Increased', 'Limited or avoided'], ans: 1 }
+        },
+        {
+          id: 'mod2',
+          title: 'Recognizing Heat-Related Illnesses',
+          desc: 'Spotting heat cramps, exhaustion, and emergency heat stroke.',
+          lesson: 'Heat cramps cause painful muscle spasms. Heat exhaustion brings heavy sweating, dizziness, weakness, and nausea. Heat stroke is a life-threatening emergency marked by confusion, fainting, seizures, slurred speech, or very high body temperature.',
+          pre: { q: 'Which symptom is a sign of suspected heat stroke?', opts: ['Confusion or fainting', 'Mild thirst'], ans: 0 },
+          post: { q: 'Suspected heat stroke requires:', opts: ['Immediate emergency medical care', 'Resting alone without telling anyone'], ans: 0 }
+        },
+        {
+          id: 'mod3',
+          title: 'Prevention & First Aid',
+          desc: 'Hydration, cooling techniques, and safe emergency response.',
+          lesson: 'Drink water regularly before feeling thirsty, wear light breathable clothing, and rest in shade. For heat exhaustion, move to a cool place, loosen clothes, apply cool wet cloths, and sip water if alert. Never give fluids to someone who is confused or unconscious.',
+          pre: { q: 'When should you drink water on hot days?', opts: ['Regularly throughout the day', 'Only when dizzy'], ans: 0 },
+          post: { q: 'Should you force water into an unconscious person?', opts: ['Yes, immediately', 'No, never'], ans: 1 }
+        }
+      ];
+
+      const QUEST_LEVELS = [
+        { type: 'Scenario', title: 'Level 1', q: 'An outdoor worker feels dizzy and nauseated at 2:00 PM. What is the safest next action?', opts: ['Keep working slowly', 'Stop, move to shade, loosen clothes, and cool down', 'Drink an energy drink'], ans: 1 },
+        { type: 'Myth Buster', title: 'Level 2', q: 'TRUE or FALSE: You only need to drink water when you feel thirsty.', opts: ['TRUE', 'FALSE — thirst means mild dehydration already started'], ans: 1 },
+        { type: 'Scenario', title: 'Level 3', q: 'An older neighbor is confused, hot to the touch, and slurring words.', opts: ['Call emergency services immediately & cool rapidly', 'Give hot tea and wait', 'Ask them to take a nap'], ans: 0 },
+        { type: 'Myth Buster', title: 'Level 4', q: 'TRUE or FALSE: Ice-cold energy drinks or alcohol are best for rehydrating in extreme heat.', opts: ['TRUE', 'FALSE — plain water or oral rehydration solution is safest'], ans: 1 },
+        { type: 'Scenario', title: 'Level 5', q: 'You must run errands during a 43°C Danger heat advisory.', opts: ['Go out at 12:30 PM', 'Reschedule to early morning or late afternoon', 'Wear dark thick clothing'], ans: 1 },
+        { type: 'Scenario', title: 'Level 6', q: 'A friend faints after standing under the sun.', opts: ['Call for emergency help and begin cooling without giving fluids', 'Pour coffee into their mouth', 'Leave them to rest in the sun'], ans: 0 }
+      ];
+
+      const VOUCHERS = [
+        { id: 'v1', name: 'Reusable Cold Pack', cost: 100, icon: '🧊' },
+        { id: 'v2', name: 'Bottled Water (1L)', cost: 50, icon: '💧' },
+        { id: 'v3', name: 'UV Protection Umbrella', cost: 150, icon: '☂' },
+        { id: 'v4', name: 'Breathable Sun Cap', cost: 120, icon: '🧢' }
+      ];
+
+      const FIRST_AID_GUIDE = [
+        { title: 'Heat Cramps', body: 'Move to a cooler place, stop physical activity, gently stretch the cramped muscle, and sip cool water or electrolyte drinks. Seek help if cramps last longer than 1 hour.' },
+        { title: 'Heat Exhaustion', body: 'Move to shade/air-conditioning, loosen tight clothing, apply cool wet cloths to neck/armpits/groin, fan the person, and sip water if fully alert. Seek medical care if vomiting or worsening.' },
+        { title: 'Heat Stroke (EMERGENCY)', body: 'Call MDRRMO / 911 immediately. Move to a cool place and rapidly cool the body with wet cloths or cool water. Do NOT give fluids if the person is confused, vomiting, or unconscious.' }
+      ];
+
+      const I18N = {
+        English: {
+          tagline: 'Community Heat Safety & Emergency App',
+          welcomeTitle: 'Stay safe.<br>Beat the heat.',
+          welcomeDesc: 'Local heat alerts, personalized safety guidance, and fast emergency coordination for your community.',
+          getStarted: 'Get Started',
+          welcomeFooter: 'A safer, more heat-prepared community.',
+          chooseLang: 'Choose your language',
+          chooseLangDesc: 'Select your preferred language. You can change this anytime in Settings.',
+          continue: 'Continue',
+          roleTitle: 'How will you use SILONG?',
+          roleDesc: 'Choose the account type that applies to you.',
+          authTitle: 'Welcome to SILONG',
+          authDesc: 'Log in or create a new account to continue.',
+          logIn: 'Log In',
+          createAccount: 'Create Account',
+          communitySafety: 'Community Heat Safety',
+          currentHeat: 'Current Heat Index',
+          heatWatch: 'Heat Watch',
+          newsTitle: 'Heat-Related News & Advisories',
+          navHome: 'Home', navProfile: 'Profile', navRescue: 'Rescue', navEducate: 'Educate', navRewards: 'Rewards'
+        },
+        Filipino: {
+          tagline: 'App para sa Kaligtasan sa Init at Emerhensya',
+          welcomeTitle: 'Manatiling ligtas.<br>Labanan ang init.',
+          welcomeDesc: 'Mga lokal na babala sa init, gabay sa kaligtasan, at mabilis na tulong pang-emerhensya.',
+          getStarted: 'Magsimula',
+          welcomeFooter: 'Isang mas ligtas at handang komunidad.',
+          chooseLang: 'Piliin ang iyong wika',
+          chooseLangDesc: 'Piliin ang nais na wika. Maaari itong palitan anumang oras sa Settings.',
+          continue: 'Magpatuloy',
+          roleTitle: 'Paano mo gagamitin ang SILONG?',
+          roleDesc: 'Piliin ang uri ng account na angkop sa iyo.',
+          authTitle: 'Maligayang pagdating',
+          authDesc: 'Mag-log in o gumawa ng bagong account.',
+          logIn: 'Mag-log In',
+          createAccount: 'Gumawa ng Account',
+          communitySafety: 'Kaligtasan sa Init ng Komunidad',
+          currentHeat: 'Kasalukuyang Heat Index',
+          heatWatch: 'Pagbantay sa Init',
+          newsTitle: 'Mga Balita at Abiso sa Init',
+          navHome: 'Tahanan', navProfile: 'Profile', navRescue: 'Rescue', navEducate: 'Matuto', navRewards: 'Rewards'
+        },
+        Hiligaynon: {
+          tagline: 'App para sa Kaluwasan sa Init kag Emerhensya',
+          welcomeTitle: 'Magpabilin nga luwas.<br>Batuan ang init.',
+          welcomeDesc: 'Lokal nga paandam sa init, giya sa kaluwasan, kag dasig nga bulig pang-emerhensya.',
+          getStarted: 'Magsugod',
+          welcomeFooter: 'Isa ka mas luwas kag handa nga komunidad.',
+          chooseLang: 'Pilia ang imo lenggwahe',
+          chooseLangDesc: 'Pilia ang gusto mo nga lenggwahe. Pwede ini ilisan sa Settings.',
+          continue: 'Magpadayon',
+          roleTitle: 'Paano mo gamiton ang SILONG?',
+          roleDesc: 'Pilia ang klase sang account para sa imo.',
+          authTitle: 'Maayong pag-abot',
+          authDesc: 'Mag-log in ukon maghimo sang bag-o nga account.',
+          logIn: 'Mag-log In',
+          createAccount: 'Maghimo sang Account',
+          communitySafety: 'Kaluwasan sa Init sang Komunidad',
+          currentHeat: 'Subong nga Heat Index',
+          heatWatch: 'Bantay sa Init',
+          newsTitle: 'Mga Balita kag Paandam sa Init',
+          navHome: 'Puluy-an', navProfile: 'Profile', navRescue: 'Rescue', navEducate: 'Tuon', navRewards: 'Rewards'
+        }
+      };
+
+      const DEFAULT_STATE = {
+        lang: 'English',
+        role: 'user',
+        prefs: { largeText: false, highContrast: false, reminders: true },
+        user: {
+          name: 'Maria Santos',
+          mobile: '09171234567',
+          email: '',
+          location: 'Marangas, Bataraza, Palawan',
+          age: '34',
+          sex: 'Female',
+          occupation: 'Market Vendor',
+          comorbidities: ['Hypertension'],
+          pregnant: false,
+          disability: false,
+          notes: '',
+          contactName: 'Pedro Santos',
+          contactRel: 'Spouse',
+          contactMobile: '09189876543'
+        },
+        admin: { office: 'MDRRMO Bataraza, Palawan', email: 'mdrrmo@bataraza.gov.ph' },
+        heat: { temp: 42, cat: 'Danger', note: 'Heat cramps & heat exhaustion likely; heat stroke probable with prolonged exposure.' },
+        points: 0,
+        completedModules: [],
+        completedQuests: [],
+        redeemedVouchers: [],
+        streak: 0,
+        lastLearnDate: '',
+        pins: [
+          { id: 'PIN-101', caller: 'Jose Reyes', mobile: '0917-222-1044', location: 'Poblacion, Bataraza, Palawan', time: new Date().toISOString(), age: 'Older adult (60+)', occ: 'Farmer', status: 'Ongoing', x: 32, y: 38, reported: false },
+          { id: 'PIN-102', caller: 'Ana Cruz', mobile: '0918-441-8891', location: 'Rio Tuba, Bataraza, Palawan', time: new Date().toISOString(), age: 'Adult (18–59)', occ: 'Driver', status: 'For follow-up', x: 68, y: 58, reported: false }
+        ],
+        reports: [
+          { id: 'REP-201', type: 'Heat exhaustion', location: 'Marangas, Bataraza, Palawan', date: new Date().toISOString(), age: 'Adult (18–59)', occ: 'Vendor', details: 'Dizziness and heavy sweating reported at midday.', status: 'Ongoing' }
+        ],
+        updates: [
+          { id: 'UPD-1', type: 'Heat Alert', title: 'Peak Heat Advisory (11 AM – 3 PM)', content: 'Heat index is expected to reach 42°C today. Stay hydrated and limit strenuous outdoor work.', date: new Date().toLocaleDateString(), mediaUrl: '', mediaType: '' }
+        ]
+      };
+
+      let state = loadState();
+      let regStep = 1;
+      let regDraft = {};
+      let tempMedia = { url: '', type: '' };
+      let reminderDismissed = false;
+
+      /* =====================================================================
+         CORE HELPERS
+         ===================================================================== */
+      const $ = id => document.getElementById(id);
+      const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[c]));
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return saved
+            ? { ...DEFAULT_STATE, ...saved, prefs: { ...DEFAULT_STATE.prefs, ...(saved.prefs || {}) } }
+            : structuredClone(DEFAULT_STATE);
+        } catch {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore storage quota errors in sandboxed iframes
+        }
+      }
+
+      function showScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        const target = $(id);
+        if (target) target.classList.add('active');
+        window.scrollTo(0, 0);
+      }
+
+      let toastTimer;
+      function toast(msg) {
+        const el = $('toast');
+        if (!el) return;
+        el.textContent = msg;
+        el.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+      }
+
+      /* =====================================================================
+         DRAWER MENU & LEGAL MODALS
+         ===================================================================== */
+      function openTerms() {
+        closeDrawer();
+        openModal('Terms & Conditions',
+          `<div class="small" style="text-align:left;max-height:55vh;overflow-y:auto;padding-right:4px">
+            <p><strong>Effective Date:</strong> Prototype / Demo Version</p>
+            <p><strong>1. Purpose of SILONG</strong><br>
+            SILONG is a community heat-safety, education, and emergency coordination platform designed to help residents monitor heat risk, learn first aid, and connect with local disaster risk reduction and management offices (MDRRMO).</p>
+            <p><strong>2. Not a Medical Diagnosis</strong><br>
+            The Heat Profile risk level, safety tips, and learning modules are for educational and informational purposes only. They do not replace professional medical advice, diagnosis, or emergency treatment.</p>
+            <p><strong>3. Emergency Hotline &amp; In-App Alerts</strong><br>
+            Emergency calls depend on cellular network availability and device capability. Dropping a pin or triggering an alert in this prototype does <strong>not</strong> dispatch real emergency responders unless connected to an active MDRRMO backend.</p>
+            <p><strong>4. User Responsibilities</strong><br>
+            Users agree to provide accurate profile and emergency contact details, use the emergency hotline only for genuine urgent needs, and keep their login credentials confidential.</p>
+            <p><strong>5. Data Privacy (RA 10173)</strong><br>
+            In this prototype, all information is stored locally in your browser (<code>localStorage</code>) and is not transmitted to external servers. Before public deployment, personal and health-related data must be handled in compliance with the Philippine Data Privacy Act of 2012 (Republic Act No. 10173).</p>
+            <p><strong>6. Updates &amp; Modifications</strong><br>
+            Learning modules, heat-index thresholds, and these terms may be updated annually or as required by local health authorities (DOH, PAGASA, MDRRMO).</p>
+          </div>`);
+      }
+
+      function openPrivacy() {
+        closeDrawer();
+        openModal('Privacy and Data Protection',
+          `<p>SILONG respects your privacy. In this prototype, all profile, quiz, incident report, and announcement data are stored <strong>locally on your device</strong> using browser <code>localStorage</code>.</p>
+           <p class="mt-8">For full production deployment in the Philippines, SILONG follows the <strong>Data Privacy Act of 2012 (RA 10173)</strong> principles: transparency, legitimate purpose, proportionality, secure encrypted storage, and your right to access, correct, or erase your personal data.</p>`);
+      }
+
+      function openDrawer() { $('drawerBackdrop').classList.add('show'); }
+      function closeDrawer() { $('drawerBackdrop').classList.remove('show'); }
+
+      document.querySelectorAll('[data-open-menu]').forEach(b => b.addEventListener('click', openDrawer));
+      $('btnCloseDrawer').addEventListener('click', closeDrawer);
+      $('drawerBackdrop').addEventListener('click', e => { if (e.target === $('drawerBackdrop')) closeDrawer(); });
+      $('modalBackdrop').addEventListener('click', e => { if (e.target === $('modalBackdrop')) closeModal(); });
+
+      $('btnMenuTerms').addEventListener('click', openTerms);
+      $('btnMenuPrivacy').addEventListener('click', openPrivacy);
+
+      function openModal(title, bodyHtml, actions) {
+        $('modalTitle').textContent = title;
+        $('modalBody').innerHTML = bodyHtml;
+        const box = $('modalActions');
+        box.innerHTML = '';
+        (actions || [{ label: 'Close', cls: 'btn-primary', onClick: closeModal }]).forEach(a => {
+          const b = document.createElement('button');
+          b.className = 'btn ' + (a.cls || 'btn-primary');
+          b.textContent = a.label;
+          b.addEventListener('click', a.onClick);
+          box.appendChild(b);
+        });
+        $('modalBackdrop').classList.add('show');
+      }
+
+      function closeModal() {
+        $('modalBackdrop').classList.remove('show');
+      }
+
+      function applyI18n() {
+        const dict = I18N[state.lang] || I18N.English;
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+          const k = el.getAttribute('data-i18n');
+          if (dict[k]) el.innerHTML = dict[k];
+        });
+        document.querySelectorAll('#langChoices button').forEach(b => {
+          const active = b.dataset.lang === state.lang;
+          b.classList.toggle('btn-primary', active);
+          b.classList.toggle('btn-secondary', !active);
+        });
+      }
+
+      function applyPrefs() {
+        document.body.classList.toggle('large-text', !!state.prefs.largeText);
+        document.body.classList.toggle('high-contrast', !!state.prefs.highContrast);
+      }
+
+      /* =====================================================================
+         AUTOCOMPLETE COMPONENT
+         ===================================================================== */
+      function bindAutocomplete(inputEl, dropdownEl, statusEl, onConfirm) {
+        let confirmedVal = inputEl.value.trim();
+        if (confirmedVal && PH_LOCATIONS.includes(confirmedVal)) {
+          statusEl.textContent = '✓ Location confirmed';
+          statusEl.className = 'field-ok';
+          onConfirm(confirmedVal);
+        }
+
+        const render = () => {
+          const q = inputEl.value.trim().toLowerCase();
+          dropdownEl.innerHTML = '';
+          if (!q) { dropdownEl.classList.add('hidden'); return; }
+          const hits = PH_LOCATIONS.filter(x => x.toLowerCase().includes(q)).slice(0, 6);
+          if (!hits.length) {
+            const d = document.createElement('div');
+            d.className = 'ac-item muted';
+            d.textContent = 'No matching location found';
+            dropdownEl.appendChild(d);
+          } else {
+            hits.forEach(loc => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'ac-item';
+              btn.textContent = '📍 ' + loc;
+              btn.addEventListener('click', () => {
+                inputEl.value = loc;
+                confirmedVal = loc;
+                dropdownEl.classList.add('hidden');
+                statusEl.textContent = '✓ Location confirmed';
+                statusEl.className = 'field-ok';
+                onConfirm(loc);
+              });
+              dropdownEl.appendChild(btn);
+            });
+          }
+          dropdownEl.classList.remove('hidden');
+        };
+
+        inputEl.addEventListener('input', () => {
+          confirmedVal = '';
+          statusEl.textContent = 'Select a location from suggestions to confirm';
+          statusEl.className = 'xs muted';
+          onConfirm('');
+          render();
+        });
+        inputEl.addEventListener('focus', render);
+      }
+
+      /* =====================================================================
+         DRAWER MENU
+         ===================================================================== */
+      $('btnMenuSettings').addEventListener('click', () => {
+        closeDrawer();
+        openModal('Accessibility and Settings',
+          `<label class="checkbox-row"><input type="checkbox" id="setLarge" ${state.prefs.largeText ? 'checked' : ''}> Larger text size</label>
+           <label class="checkbox-row"><input type="checkbox" id="setContrast" ${state.prefs.highContrast ? 'checked' : ''}> Higher contrast mode</label>
+           <label class="checkbox-row"><input type="checkbox" id="setRemind" ${state.prefs.reminders ? 'checked' : ''}> Pop-up health &amp; streak reminders</label>
+           <div class="field mt-12">
+             <label for="setLang">App Language</label>
+             <select id="setLang">
+               <option ${state.lang==='English'?'selected':''}>English</option>
+               <option ${state.lang==='Filipino'?'selected':''}>Filipino</option>
+               <option ${state.lang==='Hiligaynon'?'selected':''}>Hiligaynon</option>
+             </select>
+           </div>`,
+          [{ label: 'Save Settings', cls: 'btn-primary', onClick: () => {
+            state.prefs.largeText = $('setLarge').checked;
+            state.prefs.highContrast = $('setContrast').checked;
+            state.prefs.reminders = $('setRemind').checked;
+            state.lang = $('setLang').value;
+            saveState(); applyPrefs(); applyI18n(); renderUserAll(); closeModal(); toast('Settings saved.');
+          }}]
+        );
+      });
+
+      $('btnMenuAbout').addEventListener('click', () => {
+        closeDrawer();
+        openModal('About SILONG',
+          `<p><strong>SILONG</strong> is a Community Heat Safety &amp; Emergency App built to help residents understand heat risk, learn first aid, and coordinate with MDRRMO responders.</p>
+           <p class="mt-8"><strong>How calling the hotline works:</strong> Standard hotline calls (<code>tel:911</code>) require <strong>cellular signal and mobile load</strong>. If you only have internet access or no load, use the <strong>Send In-App Emergency Alert</strong> button in Heat Rescue to notify the MDRRMO dashboard with a pinned location.</p>`);
+      });
+
+      $('btnMenuLogout').addEventListener('click', () => {
+        closeDrawer();
+        showScreen('scr-welcome');
+        toast('Logged out.');
+      });
+
+      /* =====================================================================
+         ONBOARDING & AUTH
+         ===================================================================== */
+      $('btnGetStarted').addEventListener('click', () => { applyI18n(); showScreen('scr-lang'); });
+
+      document.querySelectorAll('#langChoices button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.lang = btn.dataset.lang;
+          saveState();
+          applyI18n();
+          toast('Language: ' + state.lang);
+        });
+      });
+
+      $('btnLangNext').addEventListener('click', () => showScreen('scr-role'));
+      $('btnRoleBack').addEventListener('click', () => showScreen('scr-lang'));
+
+      document.querySelectorAll('[data-pick-role]').forEach(card => {
+        card.addEventListener('click', () => {
+          state.role = card.dataset.pickRole;
+          saveState();
+          $('authRoleBadge').textContent = state.role === 'user' ? 'Community User' : 'MDRRMO / Admin';
+          showScreen('scr-auth');
+        });
+      });
+
+      $('btnAuthBack').addEventListener('click', () => showScreen('scr-role'));
+
+      $('btnLogin').addEventListener('click', () => {
+        const id = $('authId').value.trim();
+        const pw = $('authPass').value;
+        if (!id || !pw) return toast('Please enter your email/mobile and password.');
+        if (state.role === 'admin') {
+          showScreen('scr-admin'); renderAdminAll(); adminTab('dashboard');
+        } else {
+          showScreen('scr-user'); renderUserAll(); userTab('home');
+        }
+        toast('Logged in as ' + (state.role === 'admin' ? 'MDRRMO Admin' : 'Community User'));
+      });
+
+      $('btnGoRegister').addEventListener('click', () => {
+        regStep = 1;
+        regDraft = state.role === 'admin'
+          ? { office: '', email: '', code: '' }
+          : { name: '', mobile: '', email: '', location: '', age: '', sex: '', occupation: '', comorbidities: [], pregnant: false, disability: false, notes: '', contactName: '', contactRel: '', contactMobile: '' };
+        renderRegister();
+        showScreen('scr-register');
+      });
+
+      $('btnRegCancel').addEventListener('click', () => showScreen('scr-auth'));
+
+      function renderRegister() {
+        const isAdmin = state.role === 'admin';
+        const box = $('regContainer');
+        const stepper = $('regStepper');
+
+        if (isAdmin) {
+          stepper.classList.remove('hidden');
+          [...stepper.children].forEach((s, i) => s.classList.toggle('done', i < regStep));
+          $('regStepBadge').textContent = `Step ${regStep} of 4`;
+          $('btnRegBack').textContent = regStep === 1 ? 'Cancel' : 'Back';
+          $('btnRegNext').textContent = regStep === 4 ? 'Create Admin Account' : 'Next';
+
+          const aHeadings = ['Office Information', 'Admin Access', 'Review Details', 'Set Password'];
+          const aSubs = [
+            'Register your local disaster risk reduction office.',
+            'Enter your authorized MDRRMO verification code.',
+            'Confirm your office details before finalizing.',
+            'Set your password and accept the terms to finish.'
+          ];
+          $('regHeading').textContent = aHeadings[regStep - 1];
+          $('regSub').textContent = aSubs[regStep - 1];
+
+          if (regStep === 1) {
+            box.innerHTML = `
+              <div class="card">
+                <div class="field">
+                  <label for="aRegOffice">Location / Office *</label>
+                  <input id="aRegOffice" value="${esc(regDraft.office || '')}" placeholder="Type municipality or barangay...">
+                  <div class="ac-dropdown hidden" id="aRegDrop"></div>
+                  <div class="xs muted" id="aRegStatus">Select a suggestion to confirm</div>
+                </div>
+                <div class="field">
+                  <label for="aRegEmail">DRRM Office Email *</label>
+                  <input id="aRegEmail" type="email" value="${esc(regDraft.email || '')}" placeholder="mdrrmo@office.gov.ph">
+                </div>
+                <div class="field-error hidden" id="regErr"></div>
+              </div>`;
+            bindAutocomplete($('aRegOffice'), $('aRegDrop'), $('aRegStatus'), v => regDraft.office = v);
+          } else if (regStep === 2) {
+            box.innerHTML = `
+              <div class="card">
+                <div class="field">
+                  <label for="aRegCode">Authorized Admin CODE *</label>
+                  <input id="aRegCode" value="${esc(regDraft.code || '')}" placeholder="Demo code: MDRRMO2026">
+                </div>
+                <p class="xs muted">Admin access should be restricted to authorized personnel and verified server-side in production.</p>
+                <div class="field-error hidden" id="regErr"></div>
+              </div>`;
+          } else if (regStep === 3) {
+            box.innerHTML = `
+              <div class="card">
+                <h3>Office Details</h3>
+                <div class="profile-kv"><span class="muted">Office / Location</span><strong>${esc(regDraft.office)}</strong></div>
+                <div class="profile-kv"><span class="muted">DRRM Email</span><strong>${esc(regDraft.email)}</strong></div>
+                <div class="profile-kv"><span class="muted">Admin Code</span><strong>${esc(regDraft.code ? '••••••' : '—')}</strong></div>
+              </div>`;
+          } else {
+            box.innerHTML = `
+              <div class="card">
+                <div class="field"><label for="aRegPass">Password * (8+ chars)</label><input id="aRegPass" type="password" placeholder="Create password"></div>
+                <div class="field"><label for="aRegPass2">Confirm Password *</label><input id="aRegPass2" type="password" placeholder="Confirm password"></div>
+                <label class="checkbox-row mt-8">
+                  <input type="checkbox" id="aRegTerms">
+                  <span>I agree to the <button type="button" class="btn-ghost" style="padding:0;text-decoration:underline" id="linkATerms">Terms &amp; Conditions</button> and <button type="button" class="btn-ghost" style="padding:0;text-decoration:underline" id="linkAPrivacy">Privacy Notice</button>.</span>
+                </label>
+                <div class="field-error hidden" id="regErr"></div>
+              </div>`;
+            $('linkATerms').addEventListener('click', openTerms);
+            $('linkAPrivacy').addEventListener('click', openPrivacy);
+          }
+          return;
+        }
+
+        stepper.classList.remove('hidden');
+        [...stepper.children].forEach((s, i) => s.classList.toggle('done', i < regStep));
+        $('regStepBadge').textContent = `Step ${regStep} of 4`;
+        $('btnRegBack').textContent = regStep === 1 ? 'Cancel' : 'Back';
+        $('btnRegNext').textContent = regStep === 4 ? 'Confirm & Create' : 'Next';
+
+        const headings = ['Basic Information', 'Health Profile', 'Emergency Contacts', 'Review Details'];
+        const subs = [
+          'Tell us who you are and confirm your location.',
+          'Helps personalize your estimated heat-risk level.',
+          'Someone we can reference during emergencies.',
+          'Please review your details before creating your account.'
+        ];
+        $('regHeading').textContent = headings[regStep - 1];
+        $('regSub').textContent = subs[regStep - 1];
+
+        if (regStep === 1) {
+          box.innerHTML = `
+            <div class="card">
+              <div class="field"><label for="rName">Full Name *</label><input id="rName" value="${esc(regDraft.name)}" placeholder="Juan Dela Cruz"></div>
+              <div class="field"><label for="rMobile">Mobile Number *</label><input id="rMobile" type="tel" value="${esc(regDraft.mobile)}" placeholder="09XXXXXXXXX"></div>
+              <div class="field"><label for="rEmail">Email (optional)</label><input id="rEmail" type="email" value="${esc(regDraft.email)}" placeholder="name@example.com"></div>
+              <div class="field">
+                <label for="rLoc">Location *</label>
+                <input id="rLoc" value="${esc(regDraft.location)}" placeholder="Type first letters (e.g. Marangas, Jaro...)">
+                <div class="ac-dropdown hidden" id="rLocDrop"></div>
+                <div class="xs muted" id="rLocStatus">Select a suggestion to confirm</div>
+              </div>
+              <div class="field-error hidden" id="regErr"></div>
+            </div>`;
+          bindAutocomplete($('rLoc'), $('rLocDrop'), $('rLocStatus'), v => regDraft.location = v);
+        } else if (regStep === 2) {
+          const opts = ['Hypertension', 'Diabetes', 'Heart disease', 'Kidney disease', 'Asthma / respiratory', 'None', 'Other'];
+          box.innerHTML = `
+            <div class="card">
+              <div class="grid2">
+                <div class="field"><label for="rAge">Age *</label><input id="rAge" type="number" min="1" max="120" value="${esc(regDraft.age)}" placeholder="e.g. 34"></div>
+                <div class="field"><label for="rSex">Sex *</label><select id="rSex"><option value="">Select</option><option ${regDraft.sex==='Male'?'selected':''}>Male</option><option ${regDraft.sex==='Female'?'selected':''}>Female</option><option ${regDraft.sex==='Prefer not to say'?'selected':''}>Prefer not to say</option></select></div>
+              </div>
+              <div class="field"><label for="rOcc">Occupation</label><input id="rOcc" value="${esc(regDraft.occupation)}" placeholder="e.g. Farmer, Teacher, Student"></div>
+              <div class="field"><label>Comorbidities</label>
+                ${opts.map(o => `<label class="checkbox-row"><input type="checkbox" name="rComorb" value="${esc(o)}" ${regDraft.comorbidities.includes(o)?'checked':''}> ${esc(o)}</label>`).join('')}
+              </div>
+              <label class="checkbox-row"><input type="checkbox" id="rPreg" ${regDraft.pregnant?'checked':''}> Currently pregnant</label>
+              <label class="checkbox-row"><input type="checkbox" id="rDis" ${regDraft.disability?'checked':''}> Person with disability / support needs</label>
+              <div class="field"><label for="rNotes">Additional notes (optional)</label><textarea id="rNotes" placeholder="Allergies, medications, mobility notes...">${esc(regDraft.notes)}</textarea></div>
+              <div class="field-error hidden" id="regErr"></div>
+            </div>`;
+        } else if (regStep === 3) {
+          const rels = ['Parent', 'Spouse', 'Child', 'Sibling', 'Relative', 'Friend', 'Neighbor', 'Other'];
+          box.innerHTML = `
+            <div class="card">
+              <div class="field"><label for="rCName">Primary Contact Full Name *</label><input id="rCName" value="${esc(regDraft.contactName)}" placeholder="Full name"></div>
+              <div class="field"><label for="rCRel">Relationship *</label><select id="rCRel"><option value="">Select relationship</option>${rels.map(r => `<option ${regDraft.contactRel===r?'selected':''}>${r}</option>`).join('')}</select></div>
+              <div class="field"><label for="rCMob">Mobile Number *</label><input id="rCMob" type="tel" value="${esc(regDraft.contactMobile)}" placeholder="09XXXXXXXXX"></div>
+              <div class="field-error hidden" id="regErr"></div>
+            </div>`;
+        } else {
+          box.innerHTML = `
+            <div class="card">
+              <h3>Basic Information</h3>
+              <div class="profile-kv"><span class="muted">Name</span><strong>${esc(regDraft.name)}</strong></div>
+              <div class="profile-kv"><span class="muted">Mobile</span><strong>${esc(regDraft.mobile)}</strong></div>
+              <div class="profile-kv"><span class="muted">Location</span><strong>${esc(regDraft.location)}</strong></div>
+              <h3 class="mt-12">Health Profile</h3>
+              <div class="profile-kv"><span class="muted">Age / Sex</span><strong>${esc(regDraft.age)} / ${esc(regDraft.sex)}</strong></div>
+              <div class="profile-kv"><span class="muted">Conditions</span><strong>${esc(regDraft.comorbidities.join(', ') || 'None')}</strong></div>
+              <div class="profile-kv"><span class="muted">Pregnancy / Disability</span><strong>${regDraft.pregnant?'Yes':'No'} / ${regDraft.disability?'Yes':'No'}</strong></div>
+              <h3 class="mt-12">Emergency Contact</h3>
+              <div class="profile-kv"><span class="muted">Contact</span><strong>${esc(regDraft.contactName)} (${esc(regDraft.contactRel)})</strong></div>
+              <div class="profile-kv"><span class="muted">Mobile</span><strong>${esc(regDraft.contactMobile)}</strong></div>
+              <h3 class="mt-12">Account Security &amp; Terms</h3>
+              <div class="field"><label for="rPass">Password * (8+ chars)</label><input id="rPass" type="password" placeholder="Create password"></div>
+              <div class="field"><label for="rPass2">Confirm Password *</label><input id="rPass2" type="password" placeholder="Confirm password"></div>
+              <label class="checkbox-row mt-8">
+                <input type="checkbox" id="rTerms">
+                <span>I agree to the <button type="button" class="btn-ghost" style="padding:0;text-decoration:underline" id="linkUTerms">Terms &amp; Conditions</button> and <button type="button" class="btn-ghost" style="padding:0;text-decoration:underline" id="linkUPrivacy">Privacy Notice</button>.</span>
+              </label>
+              <div class="field-error hidden" id="regErr"></div>
+            </div>`;
+          $('linkUTerms').addEventListener('click', openTerms);
+          $('linkUPrivacy').addEventListener('click', openPrivacy);
+        }
+      }
+
+      function regError(msg) {
+        const el = $('regErr');
+        if (!el) return toast(msg);
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      $('btnRegBack').addEventListener('click', () => {
+        if (regStep === 1) return showScreen('scr-auth');
+        regStep--;
+        renderRegister();
+      });
+
+      $('btnRegNext').addEventListener('click', () => {
+        if (state.role === 'admin') {
+          if (regStep === 1) {
+            regDraft.email = $('aRegEmail').value.trim();
+            if (!regDraft.office) return regError('Please select and confirm an office location.');
+            if (!regDraft.email.includes('@')) return regError('Please enter a valid DRRM office email.');
+          } else if (regStep === 2) {
+            regDraft.code = $('aRegCode').value.trim();
+            if (!regDraft.code) return regError('Please enter the Authorized Admin Code (demo: MDRRMO2026).');
+          } else if (regStep === 4) {
+            const p1 = $('aRegPass').value;
+            const p2 = $('aRegPass2').value;
+            if (p1.length < 8) return regError('Password must be at least 8 characters.');
+            if (p1 !== p2) return regError('Passwords do not match.');
+            if (!$('aRegTerms').checked) return regError('Please accept the Terms & Conditions and Privacy Notice to continue.');
+            state.admin = { office: regDraft.office, email: regDraft.email };
+            saveState();
+            showScreen('scr-admin'); renderAdminAll(); adminTab('dashboard');
+            return toast('Admin account created.');
+          }
+          regStep++;
+          renderRegister();
+          return;
+        }
+      }
+
+      function regError(msg) {
+        const el = $('regErr');
+        if (!el) return toast(msg);
+        el.textContent = msg;
+        el.classList.remove('hidden');
+      }
+
+      $('btnRegBack').addEventListener('click', () => {
+        if (state.role === 'admin' || regStep === 1) return showScreen('scr-auth');
+        regStep--;
+        renderRegister();
+      });
+
+      $('btnRegNext').addEventListener('click', () => {
+        if (state.role === 'admin') {
+          regDraft.code = $('aRegCode').value.trim();
+          regDraft.email = $('aRegEmail').value.trim();
+          if (!regDraft.office) return regError('Please select and confirm an office location.');
+          if (!regDraft.code) return regError('Please enter the Authorized Admin Code (demo: MDRRMO2026).');
+          if (!regDraft.email.includes('@')) return regError('Please enter a valid DRRM office email.');
+          state.admin = { office: regDraft.office, email: regDraft.email };
+          saveState();
+          showScreen('scr-admin'); renderAdminAll(); adminTab('dashboard');
+          return toast('Admin account created.');
+        }
+
+        if (regStep === 1) {
+          regDraft.name = $('rName').value.trim();
+          regDraft.mobile = $('rMobile').value.trim();
+          regDraft.email = $('rEmail').value.trim();
+          if (!regDraft.name || !regDraft.mobile) return regError('Full name and mobile number are required.');
+          if (!regDraft.location) return regError('Please select a suggested location to confirm it.');
+        } else if (regStep === 2) {
+          regDraft.age = $('rAge').value.trim();
+          regDraft.sex = $('rSex').value;
+          regDraft.occupation = $('rOcc').value.trim();
+          regDraft.comorbidities = [...document.querySelectorAll('input[name="rComorb"]:checked')].map(c => c.value);
+          regDraft.pregnant = $('rPreg').checked;
+          regDraft.disability = $('rDis').checked;
+          regDraft.notes = $('rNotes').value.trim();
+          if (!regDraft.age || !regDraft.sex) return regError('Age and sex are required.');
+        } else if (regStep === 3) {
+          regDraft.contactName = $('rCName').value.trim();
+          regDraft.contactRel = $('rCRel').value;
+          regDraft.contactMobile = $('rCMob').value.trim();
+          if (!regDraft.contactName || !regDraft.contactRel || !regDraft.contactMobile) {
+            return regError('Please complete all primary emergency contact fields.');
+          }
+        } else {
+          const p1 = $('rPass').value;
+          const p2 = $('rPass2').value;
+          if (p1.length < 8) return regError('Password must be at least 8 characters.');
+          if (p1 !== p2) return regError('Passwords do not match.');
+          if (!$('rTerms').checked) return regError('Please accept the Terms & Conditions and Privacy Notice to continue.');
+          state.user = { ...regDraft };
+          saveState();
+          showScreen('scr-user'); renderUserAll(); userTab('home');
+          return toast('Welcome to SILONG, ' + state.user.name.split(' ')[0] + '!');
+        }
+        regStep++;
+        renderRegister();
+      });
+
+      /* =====================================================================
+         USER NAVIGATION & HOME
+         ===================================================================== */
+      function userTab(tab) {
+        document.querySelectorAll('.u-tab').forEach(el => el.classList.add('hidden'));
+        $('u-' + tab).classList.remove('hidden');
+        document.querySelectorAll('#userBottomNav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        if (tab === 'profile') renderProfile();
+        if (tab === 'rescue') renderFacilities($('facilitySearch').value);
+        if (tab === 'educate') renderEducate();
+        if (tab === 'rewards') renderRewards();
+      }
+
+      document.querySelectorAll('#userBottomNav .nav-btn').forEach(b => {
+        b.addEventListener('click', () => userTab(b.dataset.tab));
+      });
+
+      $('btnUserNotif').addEventListener('click', () => {
+        reminderDismissed = false;
+        renderReminder();
+        toast('Health reminder displayed.');
+      });
+
+      function renderReminder() {
+        const slot = $('userReminderSlot');
+        if (!state.prefs.reminders || reminderDismissed) { slot.innerHTML = ''; return; }
+        const tips = [
+          '💧 Hydration reminder: Drink a glass of water now!',
+          '☀ Avoid peak sun exposure between 11 AM and 3 PM.',
+          '🔥 Continue your learning streak in Heat Educate today!'
+        ];
+        const msg = tips[new Date().getMinutes() % tips.length];
+        slot.innerHTML = `<div class="reminder-bar"><span>${esc(msg)}</span><button type="button" id="btnDismissRem">Dismiss</button></div>`;
+        $('btnDismissRem').addEventListener('click', () => { reminderDismissed = true; renderReminder(); });
+      }
+
+      function renderHome() {
+        const first = (state.user.name || 'Friend').split(' ')[0];
+        $('userGreeting').textContent = 'Good day, ' + first + '!';
+        $('userLocText').textContent = state.user.location || 'Bataraza, Palawan';
+        $('uHeatTemp').textContent = state.heat.temp + '°C';
+        $('uHeatCat').textContent = state.heat.cat;
+        $('uHeatNote').textContent = state.heat.note;
+
+        const ann = $('homeAnnouncements');
+        const news = $('homeNewsList');
+        const list = state.updates.slice().reverse();
+        ann.innerHTML = list.slice(0, 2).map(u => `
+          <div class="notice">
+            <strong>${esc(u.type)}: ${esc(u.title)}</strong>
+            <span class="small">${esc(u.content)}</span>
+          </div>`).join('');
+
+        news.innerHTML = list.length ? list.map(u => `
+          <div class="card flat">
+            <div class="row">
+              <span class="pill">${esc(u.type)}</span>
+              <span class="xs muted">${esc(u.date)}</span>
+            </div>
+            <h3 class="mt-8">${esc(u.title)}</h3>
+            <p class="small muted" style="margin:0">${esc(u.content)}</p>
+            ${u.mediaUrl ? (u.mediaType.startsWith('video')
+              ? `<video src="${esc(u.mediaUrl)}" controls class="media-thumb"></video>`
+              : `<img src="${esc(u.mediaUrl)}" alt="Update attachment" class="media-thumb">`) : ''}
+          </div>`).join('') : '<div class="card flat small muted center">No advisories published yet.</div>';
+
+        renderForecast('now');
+      }
+
+      function renderForecast(mode) {
+        const box = $('forecastCard');
+        const t = state.heat.temp;
+        if (mode === 'now') {
+          box.innerHTML = `<div class="row"><span>Current Reading</span><strong>${t}°C · ${esc(state.heat.cat)}</strong></div>
+            <div class="row small muted mt-8"><span>12 PM</span><span>2 PM</span><span>4 PM</span><span>6 PM</span></div>
+            <div class="row mt-8" style="font-weight:700"><span>☀ ${t-1}°</span><span>☀ ${t}°</span><span>🌤 ${t-3}°</span><span>☁ ${t-7}°</span></div>`;
+        } else if (mode === 'hourly') {
+          box.innerHTML = `<div class="row small"><span>10:00 AM</span><strong>37°C · Extreme Caution</strong></div>
+            <div class="row small mt-8"><span>12:00 PM</span><strong>${t-1}°C · Danger</strong></div>
+            <div class="row small mt-8"><span>2:00 PM</span><strong>${t}°C · Danger</strong></div>
+            <div class="row small mt-8"><span>5:00 PM</span><strong>36°C · Extreme Caution</strong></div>`;
+        } else {
+          box.innerHTML = `<div class="row small"><span>Today</span><strong>${t}°C · Danger</strong></div>
+            <div class="row small mt-8"><span>Tomorrow</span><strong>40°C · Extreme Caution</strong></div>
+            <div class="row small mt-8"><span>Day 3</span><strong>38°C · Extreme Caution</strong></div>`;
+        }
+      }
+
+      document.querySelectorAll('#forecastChips .chip').forEach(c => {
+        c.addEventListener('click', () => {
+          document.querySelectorAll('#forecastChips .chip').forEach(x => x.classList.remove('active'));
+          c.classList.add('active');
+          renderForecast(c.dataset.fc);
+        });
+      });
+
+      /* =====================================================================
+         HEAT PROFILE
+         ===================================================================== */
+      function computeHeatRisk() {
+        const u = state.user;
+        const reasons = [];
+        const age = Number(u.age);
+        if (!isNaN(age) && age >= 60) reasons.push('Older adult (60+ years old)');
+        if (!isNaN(age) && age > 0 && age <= 5) reasons.push('Young child (5 years old or below)');
+        const activeComorbs = (u.comorbidities || []).filter(c => c !== 'None');
+        if (activeComorbs.length) reasons.push('Health condition(s): ' + activeComorbs.join(', '));
+        if (u.pregnant) reasons.push('Currently pregnant');
+        if (u.disability) reasons.push('Disability / additional support needs');
+
+        if (reasons.length >= 2) return { level: 'High Risk', pos: '84%', reasons };
+        if (reasons.length === 1) return { level: 'Increased Risk', pos: '50%', reasons };
+        return { level: 'General Risk', pos: '16%', reasons: ['No elevated vulnerability factors recorded in your profile.'] };
+      }
+
+      function renderProfile() {
+        const u = state.user;
+        const r = computeHeatRisk();
+        $('riskLevelText').textContent = r.level;
+        $('riskMarker').style.left = r.pos;
+        $('riskReasons').innerHTML = r.reasons.map(x => `<p style="margin:5px 0">• ${esc(x)}</p>`).join('');
+
+        const recs = [
+          'Drink 1 glass of water every 30–60 minutes when outdoors.',
+          'Wear loose, light-colored clothing and a sun cap or umbrella.'
+        ];
+        if (r.level !== 'General Risk') recs.unshift('Schedule check-ins with your emergency contact during Danger heat alerts.');
+        if (u.pregnant) recs.push('Rest frequently in cool, shaded areas and consult your prenatal provider if dizzy.');
+        $('riskRecs').innerHTML = recs.map(x => `<p style="margin:5px 0">✓ ${esc(x)}</p>`).join('');
+
+        $('profileDetailsCard').innerHTML = `
+          <h3>Personal Details</h3>
+          <div class="profile-kv"><span class="muted">Name</span><strong>${esc(u.name || '—')}</strong></div>
+          <div class="profile-kv"><span class="muted">Age / Sex</span><strong>${esc(u.age || '—')} / ${esc(u.sex || '—')}</strong></div>
+          <div class="profile-kv"><span class="muted">Occupation</span><strong>${esc(u.occupation || '—')}</strong></div>
+          <div class="profile-kv"><span class="muted">Location</span><strong>${esc(u.location || '—')}</strong></div>
+          <h3 class="mt-12">Health Conditions &amp; Risk Factors</h3>
+          <div class="profile-kv"><span class="muted">Comorbidities</span><strong>${esc((u.comorbidities || []).join(', ') || 'None')}</strong></div>
+          <div class="profile-kv"><span class="muted">Pregnancy / Disability</span><strong>${u.pregnant?'Yes':'No'} / ${u.disability?'Yes':'No'}</strong></div>
+          <h3 class="mt-12">Emergency Contact</h3>
+          <div class="profile-kv"><span class="muted">Name</span><strong>${esc(u.contactName || '—')} (${esc(u.contactRel || '—')})</strong></div>
+          <div class="profile-kv"><span class="muted">Mobile</span><strong>${esc(u.contactMobile || '—')}</strong></div>`;
+      }
+
+      $('btnToggleEditProfile').addEventListener('click', () => {
+        const u = state.user;
+        openModal('Update my information', `
+          <div class="field"><label>Full Name</label><input id="epName" value="${esc(u.name)}"></div>
+          <div class="grid2">
+            <div class="field"><label>Age</label><input id="epAge" type="number" value="${esc(u.age)}"></div>
+            <div class="field"><label>Sex</label><select id="epSex"><option ${u.sex==='Male'?'selected':''}>Male</option><option ${u.sex==='Female'?'selected':''}>Female</option><option ${u.sex==='Prefer not to say'?'selected':''}>Prefer not to say</option></select></div>
+          </div>
+          <div class="field"><label>Occupation</label><input id="epOcc" value="${esc(u.occupation)}"></div>
+          <div class="field"><label>Location</label><input id="epLoc" value="${esc(u.location)}"></div>
+          <label class="checkbox-row"><input type="checkbox" id="epHyp" ${(u.comorbidities||[]).includes('Hypertension')?'checked':''}> Hypertension</label>
+          <label class="checkbox-row"><input type="checkbox" id="epDia" ${(u.comorbidities||[]).includes('Diabetes')?'checked':''}> Diabetes</label>
+          <label class="checkbox-row"><input type="checkbox" id="epPreg" ${u.pregnant?'checked':''}> Currently pregnant</label>
+          <label class="checkbox-row"><input type="checkbox" id="epDis" ${u.disability?'checked':''}> Disability / support needs</label>
+          <div class="field"><label>Emergency Contact Name</label><input id="epCN" value="${esc(u.contactName)}"></div>
+          <div class="field"><label>Emergency Contact Mobile</label><input id="epCM" value="${esc(u.contactMobile)}"></div>`,
+          [
+            { label: 'Cancel', cls: 'btn-secondary', onClick: closeModal },
+            { label: 'Save Changes', cls: 'btn-primary', onClick: () => {
+              const com = [];
+              if ($('epHyp').checked) com.push('Hypertension');
+              if ($('epDia').checked) com.push('Diabetes');
+              state.user = {
+                ...state.user,
+                name: $('epName').value.trim(),
+                age: $('epAge').value.trim(),
+                sex: $('epSex').value,
+                occupation: $('epOcc').value.trim(),
+                location: $('epLoc').value.trim(),
+                comorbidities: com.length ? com : ['None'],
+                pregnant: $('epPreg').checked,
+                disability: $('epDis').checked,
+                contactName: $('epCN').value.trim(),
+                contactMobile: $('epCM').value.trim()
+              };
+              saveState(); closeModal(); renderUserAll(); toast('Heat Profile updated!');
+            }}
+          ]
+        );
+      });
+
+      /* =====================================================================
+         HEAT RESCUE
+         ===================================================================== */
+      function renderFacilities(q = '') {
+        const list = FACILITIES.filter(f => (f.name + ' ' + f.area + ' ' + f.type).toLowerCase().includes(q.toLowerCase()));
+        $('facilityList').innerHTML = list.length ? list.map(f => `
+          <div class="list-item">
+            <div class="item-icon">✚</div>
+            <div class="item-body"><strong>${esc(f.name)}</strong><small>${esc(f.type)} · ${esc(f.area)}</small></div>
+            <span class="xs muted">${esc(f.phone)}</span>
+          </div>`).join('') : '<p class="small muted center">No matching facilities found.</p>';
+      }
+
+      $('facilitySearch').addEventListener('input', e => renderFacilities(e.target.value));
+
+      $('btnCallHotline').addEventListener('click', () => {
+        openModal('Confirm Emergency Call',
+          `<p><strong>Are you sure you want to call the emergency hotline?</strong></p>
+           <p class="mt-8 muted">Cellular calling (<code>tel:911</code>) requires mobile signal/load. If you only have internet, you can cancel and tap the orange <em>Send In-App Emergency Alert</em> button instead.</p>`,
+          [
+            { label: 'Cancel', cls: 'btn-secondary', onClick: closeModal },
+            { label: 'Call Hotline', cls: 'btn-danger', onClick: () => {
+              closeModal();
+              registerEmergencyPin('Cellular hotline call initiated');
+              window.location.href = 'tel:911';
+            }}
+          ]
+        );
+      });
+
+      function registerEmergencyPin(sourceNote) {
+        const caller = state.user.name || 'Community User';
+        const existing = state.pins.find(p => p.caller === caller);
+        if (!existing) {
+          state.pins.push({
+            id: 'PIN-' + String(Date.now()).slice(-4),
+            caller,
+            mobile: state.user.mobile || 'Unknown',
+            location: state.user.location || 'Marangas, Bataraza, Palawan',
+            time: new Date().toISOString(),
+            age: Number(state.user.age) >= 60 ? 'Older adult (60+)' : 'Adult (18–59)',
+            occ: state.user.occupation || 'Not recorded',
+            status: 'Ongoing',
+            x: 20 + Math.floor(Math.random() * 60),
+            y: 22 + Math.floor(Math.random() * 52),
+            reported: false,
+            note: sourceNote
+          });
+        } else {
+          existing.time = new Date().toISOString();
+          existing.status = 'Ongoing';
+        }
+        saveState();
+      }
+
+      $('btnSendInAppAlert').addEventListener('click', () => {
+        registerEmergencyPin('In-app emergency alert sent (no load required)');
+        toast('Emergency alert pinned on MDRRMO Map!');
+        openModal('Alert Sent to MDRRMO',
+          `<p>Your location (<strong>${esc(state.user.location)}</strong>) has been pinned on the <strong>MDRRMO Geographic Monitoring</strong> map.</p>
+           <p class="mt-8 muted">Switch to the Admin role to view your live pin and log it as an incident report.</p>`);
+      });
+
+      function renderFirstAid() {
+        $('firstAidAccordion').innerHTML = FIRST_AID_GUIDE.map((item, i) => `
+          <div class="acc-item ${i===2?'open':''}">
+            <button type="button" class="acc-head">${esc(item.title)} <span>▾</span></button>
+            <div class="acc-body">${esc(item.body)}</div>
+          </div>`).join('');
+        $('firstAidAccordion').querySelectorAll('.acc-head').forEach(btn => {
+          btn.addEventListener('click', () => btn.parentElement.classList.toggle('open'));
+        });
+      }
+
+      $('btnFabFaq').addEventListener('click', () => {
+        openModal('FAQs & When to Seek Help',
+          `<p><strong>When to seek immediate help:</strong> Confusion, fainting, seizures, slurred speech, vomiting, or body temperature above 40°C.</p>
+           <p class="mt-8"><strong>Do I need load to call the hotline?</strong> Yes for cellular voice calls. With internet only, use the <em>Send In-App Emergency Alert</em> button.</p>`);
+      });
+
+      $('btnFabPhonebook').addEventListener('click', () => {
+        openModal('Request Additional Assistance',
+          `<p><strong>Barangay Health Worker (BHW):</strong><br>Marangas BHW Desk: 0917-555-0102</p>
+           <p class="mt-8"><strong>MDRRMO Official Email:</strong><br>${esc(state.admin.email || 'mdrrmo@bataraza.gov.ph')}</p>`);
+      });
+
+      /* =====================================================================
+         HEAT EDUCATE (MODULES & QUEST)
+         ===================================================================== */
+      function markStreak() {
+        const today = new Date().toDateString();
+        if (state.lastLearnDate !== today) {
+          state.streak = state.lastLearnDate ? state.streak + 1 : 1;
+          state.lastLearnDate = today;
+        }
+      }
+
+      function downloadModuleTxt(mod) {
+        const text = `SILONG STUDY GUIDE\n${mod.title}\n\n${mod.lesson}\n\nUpdated annually. Follow local DOH & PAGASA guidance.`;
+        const blob = new Blob([text], { type: 'text/plain' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = mod.id + '-silong-guide.txt';
+        a.click();
+        toast('Downloaded: ' + mod.title);
+      }
+
+      function renderEducate() {
+        $('streakCountText').textContent = state.streak + ' Day' + (state.streak === 1 ? '' : 's') + ' 🔥';
+
+        $('modulesPanel').innerHTML = MODULES.map((m, idx) => {
+          const done = state.completedModules.includes(m.id);
+          return `<div class="list-item">
+            <div class="item-icon">${done ? '✓' : (idx + 1)}</div>
+            <div class="item-body"><strong>${esc(m.title)}</strong><small>${esc(m.desc)}</small></div>
+            <button class="btn btn-soft sm" data-mod-start="${m.id}">${done ? 'Review' : 'Start'}</button>
+            <button class="icon-btn" style="width:34px;height:34px" data-mod-dl="${m.id}" title="Download study guide">⬇</button>
+          </div>`;
+        }).join('');
+
+        $('modulesPanel').querySelectorAll('[data-mod-start]').forEach(btn => {
+          btn.addEventListener('click', () => startModuleFlow(MODULES.find(m => m.id === btn.dataset.modStart)));
+        });
+        $('modulesPanel').querySelectorAll('[data-mod-dl]').forEach(btn => {
+          btn.addEventListener('click', () => downloadModuleTxt(MODULES.find(m => m.id === btn.dataset.modDl)));
+        });
+
+        $('questProgressPill').textContent = `${state.completedQuests.length} / ${QUEST_LEVELS.length} Done`;
+        $('questMapGrid').innerHTML = QUEST_LEVELS.map((q, idx) => {
+          const done = state.completedQuests.includes(idx);
+          return `<div class="quest-node">
+            <button class="quest-circle ${done ? 'done' : ''}" data-q-idx="${idx}">${done ? '✓' : (idx + 1)}</button>
+            <span>${esc(q.type)}</span>
+          </div>`;
+        }).join('');
+        $('questMapGrid').querySelectorAll('[data-q-idx]').forEach(btn => {
+          btn.addEventListener('click', () => openQuestLevel(Number(btn.dataset.qIdx)));
+        });
+      }
+
+      function startModuleFlow(mod) {
+        const optsHtml = (arr, name) => arr.map((o, i) => `<label class="checkbox-row"><input type="radio" name="${name}" value="${i}"> ${esc(o)}</label>`).join('');
+        openModal('Pretest: ' + mod.title, `<p><strong>${esc(mod.pre.q)}</strong></p>${optsHtml(mod.pre.opts, 'preQ')}`, [
+          { label: 'Cancel', cls: 'btn-secondary', onClick: closeModal },
+          { label: 'Read Lesson', cls: 'btn-primary', onClick: () => {
+            openModal(mod.title, `<p>${esc(mod.lesson)}</p>`, [
+              { label: 'Take Posttest', cls: 'btn-primary', onClick: () => {
+                openModal('Posttest: ' + mod.title, `<p><strong>${esc(mod.post.q)}</strong></p>${optsHtml(mod.post.opts, 'postQ')}`, [
+                  { label: 'Submit Answer', cls: 'btn-primary', onClick: () => {
+                    const picked = document.querySelector('input[name="postQ"]:checked');
+                    if (!picked) return toast('Please choose an answer.');
+                    if (Number(picked.value) === mod.post.ans) {
+                      if (!state.completedModules.includes(mod.id)) {
+                        state.completedModules.push(mod.id);
+                        state.points += 50;
+                        markStreak();
+                        saveState();
+                      }
+                      closeModal(); renderEducate(); renderRewards();
+                      toast('Passed! +50 points earned.');
+                    } else {
+                      toast('Not quite — review the lesson and try again.');
+                    }
+                  }}
+                ]);
+              }}
+            ]);
+          }}
+        ]);
+      }
+
+      function openQuestLevel(idx) {
+        const q = QUEST_LEVELS[idx];
+        openModal(`${q.title} · ${q.type}`,
+          `<p><strong>${esc(q.q)}</strong></p><div class="stack mt-12" id="qOpts"></div>`,
+          [{ label: 'Close', cls: 'btn-secondary', onClick: closeModal }]
+        );
+        const box = $('qOpts');
+        q.opts.forEach((opt, i) => {
+          const b = document.createElement('button');
+          b.className = 'btn btn-secondary full';
+          b.textContent = opt;
+          b.addEventListener('click', () => {
+            closeModal();
+            if (i === q.ans) {
+              if (!state.completedQuests.includes(idx)) {
+                state.completedQuests.push(idx);
+                state.points += 25;
+                markStreak();
+                saveState();
+              }
+              renderEducate(); renderRewards();
+              toast('Correct! +25 points earned.');
+            } else {
+              toast('Not the safest choice — try again!');
+            }
+          });
+          box.appendChild(b);
+        });
+      }
+
+      $('btnToggleModules').addEventListener('click', () => $('modulesPanel').classList.toggle('hidden'));
+      $('btnToggleQuest').addEventListener('click', () => $('questPanel').classList.toggle('hidden'));
+      $('btnTriggerReminder').addEventListener('click', () => { reminderDismissed = false; renderReminder(); toast('Stay cool & hydrated!'); });
+
+      /* =====================================================================
+         REWARDS
+         ===================================================================== */
+      function renderRewards() {
+        $('rewardsPoints').textContent = state.points;
+        const sunStarter = state.completedModules.length >= 1;
+        const heatChamp = state.completedModules.length === MODULES.length;
+        $('awardsList').innerHTML = `
+          <div class="list-item"><div class="item-icon">${sunStarter ? '🏅' : '🔒'}</div><div class="item-body"><strong>Sun Starter</strong><small>Complete your first learning module</small></div></div>
+          <div class="list-item"><div class="item-icon">${heatChamp ? '🏆' : '🔒'}</div><div class="item-body"><strong>Heat Champion</strong><small>Complete all 3 learning modules</small></div></div>
+          <div class="list-item"><div class="item-icon">🎮</div><div class="item-body"><strong>Heat Quest Progress</strong><small>${state.completedQuests.length} of ${QUEST_LEVELS.length} levels cleared</small></div></div>`;
+
+        $('voucherList').innerHTML = VOUCHERS.map(v => `
+          <div class="list-item">
+            <div class="item-icon">${v.icon}</div>
+            <div class="item-body"><strong>${esc(v.name)}</strong><small>${v.cost} points</small></div>
+            <button class="btn btn-soft sm" data-v-id="${v.id}">Claim</button>
+          </div>`).join('');
+
+        $('voucherList').querySelectorAll('[data-v-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const v = VOUCHERS.find(x => x.id === btn.dataset.vId);
+            if (state.points < v.cost) return toast('Not enough points yet!');
+            state.points -= v.cost;
+            state.redeemedVouchers.push({ name: v.name, date: new Date().toLocaleDateString() });
+            saveState(); renderRewards();
+            toast('Voucher claimed: ' + v.name);
+          });
+        });
+
+        $('redeemedBox').innerHTML = state.redeemedVouchers.length
+          ? '<h3>Redeemed Vouchers</h3>' + state.redeemedVouchers.map(r => `<div class="profile-kv"><span>${esc(r.name)}</span><span class="xs muted">${esc(r.date)}</span></div>`).join('')
+          : '<p class="xs muted center" style="margin:0">No vouchers redeemed yet.</p>';
+      }
+
+      function renderUserAll() {
+        renderReminder();
+        renderHome();
+        renderProfile();
+        renderFacilities($('facilitySearch').value);
+        renderFirstAid();
+        renderEducate();
+        renderRewards();
+      }
+
+      /* =====================================================================
+         ADMIN WORKSPACE
+         ===================================================================== */
+      function adminTab(tab) {
+        document.querySelectorAll('.a-tab').forEach(el => el.classList.add('hidden'));
+        $('a-' + tab).classList.remove('hidden');
+        document.querySelectorAll('#adminBottomNav .nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        $('adminTitle').textContent = {
+          dashboard: 'Monitoring Dashboard',
+          monitor: 'Geographic Monitoring',
+          report: 'Incident Report',
+          analytics: 'Emergency Call Analytics',
+          updates: 'Community Updates'
+        }[tab];
+        if (tab === 'dashboard') renderAdminDashboard();
+        if (tab === 'monitor') renderAdminMap();
+        if (tab === 'report') renderAdminReports();
+        if (tab === 'analytics') renderAdminAnalytics();
+        if (tab === 'updates') renderAdminUpdates();
+      }
+
+      document.querySelectorAll('#adminBottomNav .nav-btn').forEach(b => {
+        b.addEventListener('click', () => adminTab(b.dataset.tab));
+      });
+
+      function renderAdminDashboard() {
+        $('aHeatTemp').textContent = state.heat.temp + '°C';
+        $('aHeatCat').textContent = state.heat.cat;
+        $('aOfficeLabel').textContent = state.admin.office || 'MDRRMO Operations Center';
+        $('mTotalInc').textContent = state.reports.length;
+        $('mActivePins').textContent = state.pins.length;
+        $('mUnresolved').textContent = state.reports.filter(r => r.status !== 'Resolved').length;
+      }
+
+      function renderAdminMap() {
+        const pinsBox = $('adminMapPins');
+        pinsBox.innerHTML = '';
+        state.pins.forEach(pin => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'map-pin ' + (pin.status === 'Resolved' ? 'resolved' : pin.status === 'For follow-up' ? 'followup' : '');
+          btn.style.left = pin.x + '%';
+          btn.style.top = pin.y + '%';
+          btn.title = pin.caller + ' — ' + pin.location;
+          btn.addEventListener('click', () => showSelectedPin(pin));
+          pinsBox.appendChild(btn);
+        });
+
+        $('adminPinList').innerHTML = state.pins.map(p => `
+          <div class="list-item">
+            <div class="item-icon">📍</div>
+            <div class="item-body"><strong>${esc(p.caller)}</strong><small>${esc(p.location)} · ${esc(p.status)}</small></div>
+            <button class="btn btn-soft sm" data-pin-rep="${esc(p.id)}">Report</button>
+          </div>`).join('');
+
+        $('adminPinList').querySelectorAll('[data-pin-rep]').forEach(btn => {
+          btn.addEventListener('click', () => prefillReportFromPin(state.pins.find(p => p.id === btn.dataset.pinRep)));
+        });
+      }
+
+      function showSelectedPin(pin) {
+        const card = $('selectedPinCard');
+        card.classList.remove('hidden');
+        card.innerHTML = `
+          <div class="row">
+            <strong>${esc(pin.caller)} (${esc(pin.id)})</strong>
+            <span class="pill red">${esc(pin.status)}</span>
+          </div>
+          <p class="small mt-8">📍 ${esc(pin.location)}<br>☎ ${esc(pin.mobile)}<br>${esc(pin.note || 'Emergency hotline caller pin')}</p>
+          <button class="btn btn-primary full sm" id="btnPinToReport">Report as New Incident</button>`;
+        $('btnPinToReport').addEventListener('click', () => prefillReportFromPin(pin));
+      }
+
+      function prefillReportFromPin(pin) {
+        if (!pin) return;
+        $('repLoc').value = pin.location;
+        $('repAge').value = pin.age || 'Unknown';
+        $('repOcc').value = pin.occ || '';
+        $('repDetails').value = `Caller: ${pin.caller} (${pin.mobile}). ${pin.note || ''}`;
+        adminTab('report');
+        toast('Caller details copied to Incident Report.');
+      }
+
+      function renderAdminReports() {
+        $('adminSavedReports').innerHTML = state.reports.length ? state.reports.slice().reverse().map(r => `
+          <div class="card flat">
+            <div class="row"><strong>${esc(r.id)} · ${esc(r.type)}</strong><span class="pill ${r.status==='Resolved'?'green':'amber'}">${esc(r.status)}</span></div>
+            <div class="small muted mt-8">📍 ${esc(r.location)} · ${esc(r.age)} · ${esc(r.occ || 'N/A')}</div>
+            <p class="small mt-8" style="margin-bottom:0">${esc(r.details)}</p>
+          </div>`).join('') : '<p class="small muted center">No incident reports saved yet.</p>';
+      }
+
+      $('btnSaveReport').addEventListener('click', () => {
+        const loc = $('repLoc').value.trim();
+        const details = $('repDetails').value.trim();
+        if (!loc || !details) return toast('Enter location and incident details.');
+        state.reports.push({
+          id: 'REP-' + String(Date.now()).slice(-4),
+          type: $('repType').value,
+          location: loc,
+          date: $('repDate').value || new Date().toISOString(),
+          age: $('repAge').value,
+          occ: $('repOcc').value.trim() || 'Not recorded',
+          details,
+          status: $('repStatus').value
+        });
+        saveState();
+        $('repLoc').value = ''; $('repOcc').value = ''; $('repDetails').value = '';
+        renderAdminReports(); renderAdminDashboard();
+        toast('Incident report saved!');
+      });
+
+      function renderBarGroup(el, entries) {
+        if (!entries.length) { el.innerHTML = '<p class="small muted">No data yet.</p>'; return; }
+        const max = Math.max(...entries.map(e => e[1]), 1);
+        el.innerHTML = entries.map(([label, count]) => `
+          <div class="row small"><span>${esc(label)}</span><strong>${count}</strong></div>
+          <div class="progress"><span style="width:${Math.max(6, (count / max) * 100)}%"></span></div>`).join('');
+      }
+
+      function renderAdminAnalytics() {
+        const all = state.reports;
+        $('anTotal').textContent = all.length;
+        $('anOpen').textContent = all.filter(r => r.status !== 'Resolved').length;
+
+        const statuses = ['Ongoing', 'For follow-up', 'Resolved'].map(s => [s, all.filter(r => r.status === s).length]);
+        const maxS = Math.max(1, ...statuses.map(s => s[1]));
+        $('chartStatus').innerHTML = `<svg viewBox="0 0 300 115" width="100%" role="img" aria-label="Status chart">
+          ${statuses.map(([label, count], idx) => {
+            const h = (count / maxS) * 65;
+            const x = 32 + idx * 92;
+            const color = idx === 0 ? '#812522' : idx === 1 ? '#e8753e' : '#36775a';
+            return `<rect x="${x}" y="${82 - h}" width="52" height="${Math.max(5, h)}" rx="6" fill="${color}" />
+                    <text x="${x + 26}" y="${75 - h}" text-anchor="middle" font-size="11" font-weight="800" fill="#2d2927">${count}</text>
+                    <text x="${x + 26}" y="102" text-anchor="middle" font-size="10" fill="#756d68">${label}</text>`;
+          }).join('')}
+        </svg>`;
+
+        const group = fn => Object.entries(all.reduce((acc, r) => { const k = fn(r); acc[k] = (acc[k] || 0) + 1; return acc; }, {}));
+        renderBarGroup($('chartAge'), group(r => r.age));
+        renderBarGroup($('chartOcc'), group(r => r.occ || 'Not recorded'));
+        renderBarGroup($('chartTime'), group(r => {
+          const d = new Date(r.date);
+          return isNaN(d) ? 'Unknown' : d.getHours() + ':00';
+        }));
+      }
+
+      $('updMedia').addEventListener('change', e => {
+        const file = e.target.files[0];
+        if (!file) { tempMedia = { url: '', type: '' }; $('updMediaPreview').innerHTML = ''; return; }
+        tempMedia = { url: URL.createObjectURL(file), type: file.type };
+        $('updMediaPreview').innerHTML = file.type.startsWith('video')
+          ? `<video src="${tempMedia.url}" controls class="media-thumb"></video>`
+          : `<img src="${tempMedia.url}" alt="Preview" class="media-thumb">`;
+      });
+
+      $('btnPublishUpdate').addEventListener('click', () => {
+        const title = $('updTitle').value.trim();
+        const content = $('updContent').value.trim();
+        if (!title || !content) return toast('Enter both title and content.');
+        state.updates.push({
+          id: 'UPD-' + Date.now(),
+          type: $('updType').value,
+          title,
+          content,
+          date: new Date().toLocaleDateString(),
+          mediaUrl: tempMedia.url,
+          mediaType: tempMedia.type
+        });
+        saveState();
+        $('updTitle').value = ''; $('updContent').value = ''; $('updMedia').value = '';
+        $('updMediaPreview').innerHTML = ''; tempMedia = { url: '', type: '' };
+        renderAdminUpdates();
+        renderHome();
+        toast('Published! Now visible on User Home.');
+      });
+
+      function renderAdminUpdates() {
+        $('adminUpdatesList').innerHTML = state.updates.length ? state.updates.slice().reverse().map(u => `
+          <div class="card flat">
+            <div class="row">
+              <span class="pill">${esc(u.type)}</span>
+              <button class="btn-ghost small" data-del-upd="${esc(u.id)}" style="color:var(--danger)">Delete</button>
+            </div>
+            <h3 class="mt-8">${esc(u.title)}</h3>
+            <p class="small muted" style="margin:0">${esc(u.content)}</p>
+          </div>`).join('') : '<p class="small muted center">No announcements published yet.</p>';
+
+        $('adminUpdatesList').querySelectorAll('[data-del-upd]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.updates = state.updates.filter(u => u.id !== btn.dataset.delUpd);
+            saveState(); renderAdminUpdates(); renderHome();
+            toast('Update removed.');
+          });
+        });
+      }
+
+      function renderAdminAll() {
+        renderAdminDashboard();
+        renderAdminMap();
+        renderAdminReports();
+        renderAdminAnalytics();
+        renderAdminUpdates();
+      }
+
+      /* =====================================================================
+         INIT
+         ===================================================================== */
+      $('repDate').value = new Date().toISOString().slice(0, 16);
+      applyPrefs();
+      applyI18n();
+      renderUserAll();
+      renderAdminAll();
+    })();
+  </script>
+</body>
+</html>
